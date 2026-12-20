@@ -83,11 +83,25 @@
 
     /* hero cards */
     .hero{position:relative;overflow:hidden;border-radius:var(--radius);padding:26px 26px 24px;color:#fff;min-height:236px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
-    .hero.lessons{background:linear-gradient(140deg,#ff7a2e 0%,#ff4f1a 60%,#f23d12 100%)}
-    .hero.reviews{background:linear-gradient(140deg,#3a66ff 0%,#2147c7 65%,#1b3aa6 100%)}
-    .hero.off{filter:saturate(.35) brightness(1.02)}
-    .hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);pointer-events:none}
-    .hero .ghost{position:absolute;right:18px;bottom:-26px;font-size:150px;font-weight:800;letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.12);pointer-events:none;user-select:none}
+    .hero::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;z-index:2;background:var(--band)}
+    .hero-art{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%;pointer-events:none}
+    .hero > *:not(.hero-art){position:relative;z-index:1}
+    .hero .hero-label{display:flex;align-items:center;gap:8px}
+    .mini-flag{display:inline-flex;width:20px;height:14px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+    .mini-flag i{flex:1}
+    .hero-art.full{top:0;height:100%}
+    .hero .hero-count{background:var(--btn,#fff);color:var(--btnFg,#111)}
+    .hero .btn-hero{background:var(--btn,#fff);color:var(--btnFg,#111)}
+    .hero .btn-hero,.hero .link-hero{white-space:nowrap}
+    .hero .link-hero{color:inherit;opacity:1;background:rgba(0,0,0,.22);padding:9px 12px;border-radius:10px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    .hero .link-hero:hover{background:rgba(0,0,0,.32)}
+    .hero[style*="color:#141414"] .link-hero{background:rgba(255,255,255,.8)}
+    .theme-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .theme-opt{position:relative;height:86px;border-radius:12px;overflow:hidden;text-align:left;padding:10px 12px;color:#fff;display:flex;align-items:flex-end;font-size:13px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+    .theme-opt svg{position:absolute;inset:0;width:100%;height:100%}
+    .theme-opt span{position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+    .theme-opt.dark{color:#141414}.theme-opt.dark span{text-shadow:none}
+    .theme-opt.on{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--text)}
     .hero-label{font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.08em}
     .hero-title{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800;letter-spacing:-.035em;margin-top:4px}
     .hero-count{background:#fff;color:var(--c);font-size:17px;font-weight:800;border-radius:99px;padding:2px 12px;letter-spacing:-.01em}
@@ -343,6 +357,8 @@ let settings = {
   lessonsPerDay: 15,
   reviewOrder: "shuffle",   // "shuffle" | "level" | "stage"
   darkMode: false,
+  lessonTheme: "windmill",
+  reviewTheme: "bruges",
   autoPlay: true,
   slowAudio: false,
 };
@@ -1115,12 +1131,13 @@ function renderDashboard(app){
   }).join("");
 
   const markPos=Math.round(GURU_THRESHOLD*100);
+  const LT=LESSON_THEMES[settings.lessonTheme]||LESSON_THEMES.canal, RT=REVIEW_THEMES[settings.reviewTheme]||REVIEW_THEMES.grandplace;
 
   app.innerHTML=`${navHTML("dashboard")}<div class="page">
     <div class="grid g3">
-      <div class="hero lessons${lessons?"":" off"}" style="--c:#f2470f">
-        <div class="ghost">${lessons}</div>
-        <div class="hero-label">Today's</div>
+      <div class="hero lessons${lessons?"":" off"}" ${heroAttrs(LT,BAND_NL)}>
+        ${LT.art()}
+        <div class="hero-label">${flagNL()} Nederland · Today's</div>
         <div class="hero-title">Lessons <span class="hero-count">${lessons}</span></div>
         <div class="hero-text">${lessons?`${lessons} new word${lessons>1?"s are":" is"} ready to learn.`:"You've done today's lessons. Come back tomorrow, or pick extra words."}</div>
         <div class="hero-actions">
@@ -1129,9 +1146,9 @@ function renderDashboard(app){
         </div>
       </div>
 
-      <div class="hero reviews${due?"":" off"}" style="--c:#2147c7">
-        <div class="ghost">${due}</div>
-        <div class="hero-label">Ready now</div>
+      <div class="hero reviews${due?"":" off"}" ${heroAttrs(RT,BAND_BE)}>
+        ${RT.art()}
+        <div class="hero-label">${flagBE()} België · Ready now</div>
         <div class="hero-title">Reviews <span class="hero-count">${due}</span></div>
         <div class="hero-text">${due?"Clear your reviews to push words toward Guru and unlock the next level.":"Nothing due right now. Nice work."}</div>
         <div class="hero-actions">
@@ -1424,6 +1441,9 @@ function toggleRow(title, desc, key, after=""){
     <span class="switch"><input type="checkbox" ${settings[key]?"checked":""} onchange="settings.${key}=this.checked;saveSettings();${after}"/><span></span></span>
   </label>`;
 }
+function themePicker(list,key){
+  return `<div class="theme-list">${Object.entries(list).map(([id,t])=>`<button class="theme-opt${t.dark?" dark":""}${settings[key]===id?" on":""}" style="background:${t.bg}" onclick="settings.${key}='${id}';saveSettings();render()">${t.art()}<span>${t.name}</span></button>`).join("")}</div>`;
+}
 function renderSettings(app){
   const orders=[["shuffle","Shuffled"],["level","By level"],["stage","By SRS stage"]];
   app.innerHTML=`${navHTML("settings")}<div class="page" style="max-width:760px">
@@ -1442,6 +1462,13 @@ function renderSettings(app){
     <div class="card">
       <div class="card-label">Review order</div>
       <div class="seg">${orders.map(([v,l])=>`<button class="${settings.reviewOrder===v?"on":""}" onclick="settings.reviewOrder='${v}';saveSettings();render()">${l}</button>`).join("")}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Lessons card · Netherlands</div>
+      ${themePicker(LESSON_THEMES,"lessonTheme")}
+      <div class="card-label" style="margin-top:22px">Reviews card · Belgium</div>
+      ${themePicker(REVIEW_THEMES,"reviewTheme")}
     </div>
 
     <div class="card">
@@ -1606,6 +1633,214 @@ function renderSRS(app){
       ${tips.map(([ic,t,d])=>`<div class="tip"><div class="ic">${ic}</div><div><div style="font-weight:800">${t}</div><div class="muted" style="font-size:14px">${d}</div></div></div>`).join("")}
     </div>
   </div>`;
+}
+
+// ── HERO ART: NL canal houses & BE Grand-Place guild houses ────────────────
+function _gable(x,w,top,g,type){
+  if(type==="point") return `M${x},${top} L${x+w/2},${top-g} L${x+w},${top} Z`;
+  if(type==="neck") return `M${x},${top} Q${x+w*.27},${top} ${x+w*.27},${top-g*.42} L${x+w*.27},${top-g*.78} Q${x+w/2},${top-g*1.08} ${x+w*.73},${top-g*.78} L${x+w*.73},${top-g*.42} Q${x+w*.73},${top} ${x+w},${top} Z`;
+  // stepped gable
+  const n=type==="step4"?4:3, sw=w*(n===4?.1:.13), sh=g/(n+.7);
+  const L=[[x,top]]; let cx=x, cy=top;
+  for(let i=0;i<n;i++){ cy-=sh; L.push([cx,cy]); cx+=sw; L.push([cx,cy]); }
+  L.push([cx,cy-sh*.7]);
+  const R=L.map(([px,py])=>[2*x+w-px,py]).reverse();
+  return "M"+L.concat(R).map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" L")+" Z";
+}
+function skylineSVG(houses, o){
+  const W=480, base=170;
+  let x=o.start||0, body="", lit="";
+  houses.forEach((h,i)=>{
+    const [w,hb,g,type]=h, top=base-hb;
+    body+=`<rect x="${x}" y="${top}" width="${w}" height="${hb}"/>`;
+    body+=`<path d="${_gable(x,w,top,g,type)}"/>`;
+    if(o.statues&&type!=="point"){ const pk=type==="neck"?top-g*.93:top-g; body+=`<rect x="${x+w/2-1.5}" y="${pk-12}" width="3" height="13"/><circle cx="${x+w/2}" cy="${pk-14}" r="3.5"/>`; }
+    // windows
+    const cols=w>=44?3:2, ww=w*.15, gap=(w-cols*ww)/(cols+1);
+    for(let fy=top+12; fy<base-30; fy+=24){
+      for(let c=0;c<cols;c++){
+        const on=((i*7+c*3+fy)%5)<2;
+        lit+=`<rect x="${(x+gap+c*(ww+gap)).toFixed(1)}" y="${fy}" width="${ww.toFixed(1)}" height="13" rx="1.5" fill="${on?o.lit:o.win}"/>`;
+      }
+    }
+    lit+=`<rect x="${(x+w/2-6).toFixed(1)}" y="${base-20}" width="12" height="20" rx="6" fill="${o.win}"/>`;
+    x+=w+(o.gap||0);
+  });
+  return `<svg class="hero-art" viewBox="0 0 ${W} ${base}" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    ${o.back||""}<g fill="${o.fill}">${body}</g>${lit}${o.front||""}</svg>`;
+}
+function nlArt(){
+  // Westerkerk-style tower behind Amsterdam canal houses, canal in front
+  const back=`<g fill="rgba(120,25,0,.16)"><rect x="300" y="40" width="22" height="130"/><path d="M296,42 L311,4 L326,42Z"/><rect x="309" y="-8" width="4" height="14"/></g>`;
+  const front=`<rect x="0" y="160" width="480" height="10" fill="rgba(90,20,0,.28)"/><path d="M20 166h40M110 165h60M230 166h30M330 165h70M420 166h40" stroke="rgba(255,230,200,.35)" stroke-width="1.5" stroke-linecap="round"/>`;
+  return skylineSVG([[38,78,30,"neck"],[46,96,36,"step"],[34,70,26,"point"],[44,104,34,"neck"],[40,84,30,"step"],[50,112,40,"step4"],[36,74,28,"neck"],[44,92,32,"point"],[40,100,34,"step"]],
+    {start:118,gap:1,fill:"rgba(120,25,0,.30)",win:"rgba(120,25,0,.32)",lit:"rgba(255,224,170,.55)",back,front});
+}
+function beArt(){
+  // Brussels Town Hall spire behind gilded Grand-Place guild houses
+  const back=`<g fill="rgba(250,224,66,.10)"><rect x="268" y="30" width="20" height="140"/><path d="M264,32 L278,-20 L292,32Z"/><rect x="250" y="80" width="56" height="90"/></g>`;
+  const stars=[[40,20],[90,48],[150,14],[210,36],[360,18],[420,44],[455,12],[120,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="rgba(255,255,255,.55)"/>`).join("");
+  return skylineSVG([[42,92,40,"step4"],[48,110,46,"neck"],[38,84,34,"step"],[52,118,48,"step4"],[40,96,38,"neck"],[46,104,42,"step"],[38,88,34,"point"],[48,112,44,"step4"]],
+    {start:106,gap:2,fill:"rgba(250,224,66,.20)",win:"rgba(0,0,0,.35)",lit:"rgba(250,224,66,.75)",statues:true,back:stars+back});
+}
+function flagNL(){ return `<span class="mini-flag" style="flex-direction:column"><i style="background:#AE1C28"></i><i style="background:#fff"></i><i style="background:#21468B"></i></span>`; }
+function flagBE(){ return `<span class="mini-flag"><i style="background:#000"></i><i style="background:#FAE042"></i><i style="background:#EF3340"></i></span>`; }
+
+// ── CARD THEMES (5 Dutch for lessons, 5 Belgian for reviews) ──────────────
+const BAND_NL="linear-gradient(90deg,#AE1C28 0 33.3%,#fff 33.3% 66.6%,#21468B 66.6%)";
+const BAND_BE="linear-gradient(90deg,#2b2b2b 0 33.3%,#FAE042 33.3% 66.6%,#EF3340 66.6%)";
+const svgFull=(inner,extra="")=>`<svg class="hero-art full" viewBox="0 0 480 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" ${extra}>${inner}</svg>`;
+
+// NL 2 — Kinderdijk windmills at sunset
+function windmill(x,base,s,rot,fill){
+  const hy=base-46*s;
+  let sails="";
+  for(let k=0;k<4;k++){
+    const a=rot+k*90;
+    sails+=`<g transform="rotate(${a} ${x} ${hy})"><rect x="${x-3.5*s}" y="${hy-44*s}" width="${7*s}" height="${42*s}" fill="none" stroke="${fill}" stroke-width="${1.6*s}"/><path d="M${x-3.5*s} ${hy-32*s}h${7*s}M${x-3.5*s} ${hy-20*s}h${7*s}M${x-3.5*s} ${hy-8*s}h${7*s}" stroke="${fill}" stroke-width="${1.2*s}"/><rect x="${x-.8*s}" y="${hy-46*s}" width="${1.6*s}" height="${46*s}" fill="${fill}"/></g>`;
+  }
+  return `<path d="M${x-11*s} ${base}L${x-6*s} ${hy+2*s}L${x+6*s} ${hy+2*s}L${x+11*s} ${base}Z" fill="${fill}"/><path d="M${x-8*s} ${hy+3*s}Q${x} ${hy-9*s} ${x+8*s} ${hy+3*s}Z" fill="${fill}"/>${sails}<circle cx="${x}" cy="${hy}" r="${2.5*s}" fill="${fill}"/>`;
+}
+function artWindmills(){
+  const f="rgba(10,20,52,.72)";
+  return svgFull(`<circle cx="330" cy="212" r="62" fill="rgba(255,226,180,.16)"/><circle cx="330" cy="212" r="34" fill="rgba(255,232,196,.38)"/>
+    <rect x="0" y="236" width="480" height="64" fill="rgba(10,20,52,.55)"/>
+    <path d="M0 254h480M0 270h480M0 286h480" stroke="rgba(190,210,255,.18)" stroke-width="1.5"/>
+    ${windmill(190,238,.9,12,f)}${windmill(290,238,1.25,40,f)}${windmill(420,238,1.6,22,f)}`);
+}
+
+// NL 3 — Delft Blue tiles
+function artDelft(){
+  const motifs=[
+    `<path d="M30 40v-12M24 34l6-6 6 6M22 44q8-8 16 0" fill="none"/>`, // little windmill-ish/boat
+    `<path d="M30 42v-14M30 28q-6-2-6-8 4 0 6 4 2-4 6-4 0 6-6 8M26 36q4 0 4 4M34 36q-4 0-4 4" fill="none"/>`, // tulip
+    `<path d="M20 40h20l-3 4H23zM30 40V22M30 23l8 12H30M30 26l-7 10h7" fill="none"/>`, // ship
+  ];
+  let tiles="";
+  for(let r=0;r<5;r++) for(let c=0;c<8;c++){
+    const x=c*60, y=r*60, m=motifs[(r*3+c)%3];
+    tiles+=`<g transform="translate(${x} ${y})"><rect x="1" y="1" width="58" height="58" rx="3" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.16)"/>
+      <path d="M1 9q8 0 8-8M59 9q-8 0-8-8M1 51q8 0 8 8M59 51q-8 0-8 8" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
+      <g stroke="rgba(255,255,255,.26)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${m}</g></g>`;
+  }
+  return svgFull(`<defs><linearGradient id="dfade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="dmask"><rect width="480" height="300" fill="url(#dfade)"/></mask></defs><g mask="url(#dmask)">${tiles}</g>`);
+}
+
+// NL 4 — Tulip fields
+function artTulips(){
+  const hz=228, cols=["#e0283a","#ffd23f","#ff7aa2","#9b5de5","#e0283a","#ffd23f","#ff7aa2","#9b5de5","#e0283a"];
+  let rows="";
+  const n=cols.length;
+  for(let i=0;i<n;i++){
+    const x1=120+i*(360/n), x2=120+(i+1)*(360/n);
+    const b1=-300+i*(1080/n), b2=-300+(i+1)*(1080/n);
+    rows+=`<path d="M${x1} ${hz}L${x2} ${hz}L${b2} 300L${b1} 300Z" fill="${cols[i]}" opacity=".85"/>`;
+    rows+=`<path d="M${x2} ${hz}L${b2} 300" stroke="rgba(40,90,20,.55)" stroke-width="3"/>`;
+  }
+  let near="";
+  for(let x=10;x<480;x+=22){
+    const c=cols[Math.floor((x/480)*n)];
+    near+=`<path d="M${x} 300v-22" stroke="#2f6b1f" stroke-width="2"/><path d="M${x-6} 280q0-12 6-14 6 2 6 14q-6 4-12 0z" fill="${c}"/>`;
+  }
+  return svgFull(`<rect x="0" y="${hz}" width="480" height="100" fill="#3f7d2a" opacity=".6"/>${rows}
+    ${windmill(78,hz+2,.55,20,"rgba(110,22,0,.5)")}<path d="M150 ${hz}h60v-10h-60z" fill="rgba(110,22,0,.35)"/>${near}`);
+}
+
+// NL 5 — De Stijl (Mondrian)
+function artStijl(){
+  const k="#111", w=7;
+  return svgFull(`
+    <rect x="420" y="0" width="60" height="100" fill="#e0281e"/>
+    <rect x="330" y="170" width="150" height="60" fill="#1d4fa6"/>
+    <rect x="430" y="230" width="50" height="70" fill="#f7cf1d"/>
+    <rect x="250" y="170" width="80" height="45" fill="#e0281e"/>
+    <g fill="${k}"><rect x="${420-w/2}" y="0" width="${w}" height="300"/><rect x="420" y="${100-w/2}" width="60" height="${w}"/>
+    <rect x="250" y="${170-w/2}" width="230" height="${w}"/><rect x="${330-w/2}" y="170" width="${w}" height="60"/>
+    <rect x="330" y="${230-w/2}" width="150" height="${w}"/><rect x="${250-w/2}" y="170" width="${w}" height="45"/>
+    <rect x="250" y="${215-w/2}" width="80" height="${w}"/><rect x="${430-w/2}" y="230" width="${w}" height="70"/></g>`);
+}
+
+// BE 2 — Atomium (Expo 58)
+function artAtomium(){
+  const cx=412, cy=205, R=34;
+  const hex=[0,60,120,180,240,300].map(a=>[cx+R*Math.cos(a*Math.PI/180), cy+R*Math.sin(a*Math.PI/180)]);
+  const top=[cx,cy-54], bot=[cx,cy+54], cen=[cx,cy];
+  const A=[hex[5],hex[1],hex[3]], B=[hex[0],hex[2],hex[4]];
+  const L=(p,q)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`;
+  let tubes=A.map(p=>L(top,p)).join("")+B.map(p=>L(bot,p)).join("");
+  for(let i=0;i<6;i++) tubes+=L(hex[i],hex[(i+1)%6]);
+  [top,bot,...hex].forEach(p=>tubes+=L(cen,p));
+  const sph=p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9.5" fill="url(#atom)"/>`;
+  const stars=[[40,30],[110,70],[170,20],[230,55],[290,24],[460,40],[20,110],[200,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#fff" opacity=".6"/>`).join("");
+  return svgFull(`<defs><radialGradient id="atom" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9c3d6"/><stop offset="1" stop-color="#4b5570"/></radialGradient></defs>
+    ${stars}<g stroke="#9aa6bf" stroke-width="3.2" opacity=".9">${tubes}</g>
+    <g stroke="#6c7690" stroke-width="3.2"><line x1="${bot[0]}" y1="${bot[1]}" x2="${bot[0]-26}" y2="300"/><line x1="${bot[0]}" y1="${bot[1]}" x2="${bot[0]+26}" y2="300"/><line x1="${bot[0]}" y1="${bot[1]}" x2="${bot[0]}" y2="300"/></g>
+    ${[...hex,top,bot,cen].map(sph).join("")}`);
+}
+
+// BE 3 — Bruges belfry over the canal
+function artBruges(){
+  const g="rgba(18,10,26,.78)", base=246;
+  const city=`<g fill="${g}">
+    <g transform="translate(138 132) scale(.78)"><rect x="300" y="70" width="44" height="164"/><rect x="306" y="30" width="32" height="42"/><path d="M302 30h40l-4-8h-32z"/>
+    <path d="M306 22h4v-6h4v6h4v-6h4v6h4v-6h4v6h4v-6h4v6"/><rect x="314" y="4" width="16" height="16"/><path d="M314 4l8-10 8 10z"/></g>
+    ${[[160,40,62,"s"],[202,34,50,"p"],[238,48,70,"s"],[288,40,58,"s"],[330,34,48,"p"],[366,44,66,"s"]].map(([x,w,h,t])=>`<rect x="${x}" y="${base-h}" width="${w}" height="${h}"/><path d="${t==="p"?`M${x} ${base-h}L${x+w/2} ${base-h-22}L${x+w} ${base-h}Z`:_gable(x,w,base-h,26,"step")}"/>`).join("")}
+  </g>`;
+  const win=[[391,190],[391,165],[393,140],[174,205],[252,195],[252,218],[302,205],[380,205],[212,215],[340,218]].map(([x,y])=>`<rect x="${x}" y="${y}" width="9" height="13" rx="1" fill="#ffcf6b" opacity=".85"/>`).join("");
+  return svgFull(`<circle cx="300" cy="160" r="18" fill="#ffe2a8" opacity=".5"/>${city}${win}
+    <rect x="0" y="${base}" width="480" height="60" fill="rgba(18,10,26,.45)"/>
+    <g transform="translate(0 ${base*2}) scale(1 -1)" opacity=".28">${city}${win}</g>
+    <path d="M140 262h70M260 274h90M380 266h60M60 284h60" stroke="rgba(255,220,160,.35)" stroke-width="1.5" stroke-linecap="round"/>`);
+}
+
+// BE 4 — Art Nouveau (Victor Horta, Brussels)
+function artHorta(){
+  const s="rgba(222,184,84,.75)";
+  return svgFull(`<g transform="translate(130 125) scale(.72)"><g fill="none" stroke="${s}" stroke-width="2.6" stroke-linecap="round">
+    <path d="M480 300C420 260 430 170 380 150S300 170 310 120 380 60 360 20"/>
+    <path d="M360 20c-10-20-40-14-34 6 4 12 22 10 22-2"/>
+    <path d="M480 240C440 230 420 190 440 160S480 140 470 100"/>
+    <path d="M470 100c4-16-14-26-24-14-6 8 2 18 10 14"/>
+    <path d="M300 300C300 250 250 240 260 200S320 190 300 160"/>
+    <path d="M300 160c-8-14-30-6-24 8 4 8 16 6 16-2"/>
+    <path d="M400 300C390 270 350 270 360 240S410 230 400 210" stroke-width="1.6"/>
+    <path d="M230 300c10-30 40-30 30-60" stroke-width="1.6"/>
+    </g>
+    <g stroke="rgba(222,184,84,.35)" stroke-width="1.5" fill="none"><path d="M330 300V230a50 50 0 0 1 100 0V300"/><path d="M345 300V235a35 35 0 0 1 70 0V300"/></g>
+    <g fill="rgba(222,184,84,.55)"><circle cx="380" cy="150" r="3"/><circle cx="440" cy="160" r="2.5"/><circle cx="260" cy="200" r="2.5"/></g></g>`);
+}
+
+// BE 5 — Waving Belgian flag (1830)
+function artFlag(){
+  const x0=352, w=122, top=150, h=84, cols=["#1a1a1a","#FAE042","#EF3340"];
+  let stripes="";
+  for(let i=0;i<3;i++){
+    const a=x0+i*w/3, b=x0+(i+1)*w/3;
+    const wave=(x)=>7*Math.sin((x-x0)/24);
+    stripes+=`<path stroke="rgba(255,255,255,${i===0?.35:0})" stroke-width="1" d="M${a} ${top+wave(a)} Q${(a+b)/2} ${top+wave((a+b)/2)-6} ${b} ${top+wave(b)} L${b} ${top+h+wave(b)} Q${(a+b)/2} ${top+h+wave((a+b)/2)-6} ${a} ${top+h+wave(a)} Z" fill="${cols[i]}"/>`;
+  }
+  return svgFull(`<defs><linearGradient id="fold" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".55" stop-color="#000" stop-opacity=".2"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+    <rect x="${x0-7}" y="${top-10}" width="5" height="200" rx="2.5" fill="#c9b37a"/><circle cx="${x0-4.5}" cy="${top-12}" r="5" fill="#e6cf8f"/>
+    ${stripes}<rect x="${x0}" y="${top-20}" width="${w}" height="${h+40}" fill="url(#fold)" style="mix-blend-mode:overlay"/>
+    <text x="${x0+w}" y="${top+h+30}" text-anchor="end" font-size="13" font-weight="800" fill="rgba(255,255,255,.4)" letter-spacing="3">1830</text>`);
+}
+
+const LESSON_THEMES={
+  canal:   {name:"Canal houses", bg:"linear-gradient(150deg,#ff8a2e 0%,#ff6a1a 45%,#f2470f 100%)", btn:"#fff", btnFg:"#e2450f", art:()=>nlArt()},
+  windmill:{name:"Kinderdijk windmills", bg:"linear-gradient(180deg,#1c3374 0%,#2f56a8 45%,#7a93c9 78%,#e9b98f 100%)", btn:"#fff", btnFg:"#1c3374", art:artWindmills},
+  delft:   {name:"Delft Blue tiles", bg:"linear-gradient(150deg,#2a55b8 0%,#1d3f91 60%,#152f6e 100%)", btn:"#fff", btnFg:"#1d3f91", art:artDelft},
+  tulips:  {name:"Tulip fields", bg:"linear-gradient(180deg,#ff9a3c 0%,#ff7a4a 50%,#f75f3a 100%)", btn:"#fff", btnFg:"#e2450f", art:artTulips},
+  stijl:   {name:"De Stijl (Mondrian)", bg:"#f6f2e8", btn:"#111", btnFg:"#fff", dark:true, art:artStijl},
+};
+const REVIEW_THEMES={
+  grandplace:{name:"Grand-Place at night", bg:"radial-gradient(120% 90% at 80% 0%,#2a2a3a 0%,#15151d 55%,#0d0d12 100%)", btn:"#FAE042", btnFg:"#15151d", art:()=>beArt()},
+  atomium:   {name:"Atomium (Expo 58)", bg:"linear-gradient(160deg,#2a3f8f 0%,#18245a 55%,#0f1638 100%)", btn:"#fff", btnFg:"#18245a", art:artAtomium},
+  bruges:    {name:"Bruges belfry", bg:"linear-gradient(180deg,#3b2a55 0%,#8a4a5c 55%,#e08a5a 100%)", btn:"#ffcf6b", btnFg:"#2a1a35", art:artBruges},
+  horta:     {name:"Art Nouveau (Horta)", bg:"linear-gradient(150deg,#14503e 0%,#0c3a2c 60%,#082a20 100%)", btn:"#dfb954", btnFg:"#0c3a2c", art:artHorta},
+  flag:      {name:"Belgian flag", bg:"linear-gradient(150deg,#3a3a46 0%,#23232b 100%)", btn:"#FAE042", btnFg:"#141419", art:artFlag},
+};
+function heroAttrs(t,band){
+  return `style="background:${t.bg};--btn:${t.btn};--btnFg:${t.btnFg};--band:${band}${t.dark?";color:#141414":""}"`;
 }
 
 async function init(){
