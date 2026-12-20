@@ -674,9 +674,20 @@ function startReviews(){
   const due=dueReviews(); if(!due.length) return;
   window._stageShown=new Set();
   window._sessionCorrect={}; // wordId -> {meaning:bool, dutch:bool}
-  reviewQueue=[];
-  due.forEach(w=>{reviewQueue.push({word:w,type:"meaning"});reviewQueue.push({word:w,type:"dutch"});});
-  for(let i=reviewQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[reviewQueue[i],reviewQueue[j]]=[reviewQueue[j],reviewQueue[i]];}
+  // Shuffle words, then place each word's 2nd half 2-5 questions after its 1st half
+  const words=[...due];
+  for(let i=words.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[words[i],words[j]]=[words[j],words[i]];}
+  const slots=[];
+  const put=(item,from)=>{let i=from;while(slots[i])i++;slots[i]=item;return i;};
+  let cursor=0;
+  words.forEach(w=>{
+    const first=Math.random()<0.5?"meaning":"dutch";
+    const second=first==="meaning"?"dutch":"meaning";
+    const i=put({word:w,type:first},cursor);
+    put({word:w,type:second},i+2+Math.floor(Math.random()*4));
+    while(slots[cursor])cursor++;
+  });
+  reviewQueue=Array.from(slots).filter(Boolean);
   reviewIdx=0; input=""; feedback=null;
   sessionCorrect=0; sessionTotal=0; sessionDone=false; showLevelUp=false;
   sessionStartTime=Date.now();
@@ -726,14 +737,21 @@ function checkAnswer(expected, wordId, type){
 }
 
 function advanceReview(){
+  // WaniKani-style: a wrong answer comes back 3-6 questions later until answered right
+  if(feedback && !feedback.correct){
+    const cur=reviewQueue[reviewIdx];
+    const at=Math.min(reviewIdx+3+Math.floor(Math.random()*4), reviewQueue.length);
+    reviewQueue.splice(at,0,{word:cur.word,type:cur.type,retry:true});
+  }
   feedback=null; input=""; nearMissActive=false;
   if(reviewIdx+1<reviewQueue.length){ reviewIdx++; render(); setTimeout(()=>document.getElementById("answer-input")?.focus(),50); }
   else{ finishSession(); const leveled=checkLevelUp(); save(); sessionDone=true; showLevelUp=leveled; render(); }
 }
 function submitReview(){
   if(feedback){ advanceReview(); return; }
-  const{word,type}=reviewQueue[reviewIdx];
+  const{word,type,retry}=reviewQueue[reviewIdx];
   const expected=type==="meaning"?word.english:word.dutch;
+  if(retry){ checkAnswer(expected, word.id, type); return; } // retry: practice only, no SRS/accuracy change
   const cur=progress[word.id];
   const correct=type==="meaning"?similarWithSynonyms(input,expected,word.id):similar(input,expected);
 
