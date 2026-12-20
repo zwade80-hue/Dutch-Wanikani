@@ -677,17 +677,25 @@ function startReviews(){
   // Shuffle words, then place each word's 2nd half 2-5 questions after its 1st half
   const words=[...due];
   for(let i=words.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[words[i],words[j]]=[words[j],words[i]];}
-  const slots=[];
-  const put=(item,from)=>{let i=from;while(slots[i])i++;slots[i]=item;return i;};
-  let cursor=0;
-  words.forEach(w=>{
-    const first=Math.random()<0.5?"meaning":"dutch";
-    const second=first==="meaning"?"dutch":"meaning";
-    const i=put({word:w,type:first},cursor);
-    put({word:w,type:second},i+2+Math.floor(Math.random()*4));
-    while(slots[cursor])cursor++;
-  });
-  reviewQueue=Array.from(slots).filter(Boolean);
+  // Randomized: 2nd half comes back 3-10 other questions after the 1st half, mixed in unpredictably
+  const firsts=words.map(w=>{const f=Math.random()<0.5?"meaning":"dutch";return {word:w,type:f,other:f==="meaning"?"dutch":"meaning"};});
+  const pending=[]; const out=[];
+  while(firsts.length||pending.length){
+    const pos=out.length;
+    const ready=pending.filter(p=>p.due<=pos);
+    const forced=pending.filter(p=>p.deadline<=pos).sort((a,b)=>a.deadline-b.deadline)[0];
+    let pick=null;
+    if(forced) pick=forced;
+    else if(ready.length&&(!firsts.length||Math.random()<0.45)) pick=ready[Math.floor(Math.random()*ready.length)];
+    else if(firsts.length){
+      const f=firsts.shift(); out.push({word:f.word,type:f.type});
+      pending.push({word:f.word,type:f.other,due:pos+4+Math.floor(Math.random()*8),deadline:pos+11});
+      continue;
+    } else pick=pending.slice().sort((a,b)=>a.due-b.due)[0];
+    pending.splice(pending.indexOf(pick),1);
+    out.push({word:pick.word,type:pick.type});
+  }
+  reviewQueue=out;
   reviewIdx=0; input=""; feedback=null;
   sessionCorrect=0; sessionTotal=0; sessionDone=false; showLevelUp=false;
   sessionStartTime=Date.now();
@@ -737,10 +745,10 @@ function checkAnswer(expected, wordId, type){
 }
 
 function advanceReview(){
-  // WaniKani-style: a wrong answer comes back 3-6 questions later until answered right
+  // WaniKani-style: a wrong answer comes back 3-10 other questions later until answered right
   if(feedback && !feedback.correct){
     const cur=reviewQueue[reviewIdx];
-    const at=Math.min(reviewIdx+3+Math.floor(Math.random()*4), reviewQueue.length);
+    const at=Math.min(reviewIdx+4+Math.floor(Math.random()*8), reviewQueue.length);
     reviewQueue.splice(at,0,{word:cur.word,type:cur.type,retry:true});
   }
   feedback=null; input=""; nearMissActive=false;
