@@ -3,245 +3,331 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dutch Vocab</title>
+  <title>Woordenschat · Dutch SRS</title>
   <link rel="manifest" href="manifest.json"/>
-  <meta name="theme-color" content="#8a5cf6"/>
+  <meta name="theme-color" content="#ffffff"/>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     :root{
-      --bg:#07071a;
-      --surface:#0e0e26;
-      --surface2:#13132e;
-      --border:#ffffff0d;
-      --border2:#ffffff18;
-      --text:#eeeef8;
-      --muted:#6b7280;
-      --purple:#7c3aed;
-      --purple-bright:#8b5cf6;
-      --purple-glow:#7c3aed33;
-      --blue:#2563eb;
-      --green:#16a34a;
-      --red:#dc2626;
+      --bg:#f4f3ef; --surface:#ffffff; --surface2:#f8f7f4; --sunken:#efede8;
+      --line:#e6e3dc; --line2:#d6d2c9;
+      --text:#17181d; --muted:#6c6962; --faint:#a3a097;
+      --orange:#ff5a1f; --orange2:#ff8a3d;
+      --blue:#2147c7; --blue2:#3f6bff;
+      --green:#119a62; --red:#dc3a3f; --amber:#d98a00;
+      --shadow:0 1px 2px rgba(23,24,29,.04),0 4px 14px rgba(23,24,29,.05);
+      --shadow-lg:0 12px 40px rgba(23,24,29,.14);
+      --radius:18px;
+      /* legacy names still used in a few places */
+      --border:var(--line); --border2:var(--line2); --purple:#7c4dff; --purple-bright:#7c4dff; --purple-glow:#7c4dff22;
+    }
+    html[data-theme="dark"]{
+      --bg:#0e0f13; --surface:#16171c; --surface2:#1c1d23; --sunken:#121317;
+      --line:#25272e; --line2:#33353d;
+      --text:#eeede9; --muted:#9b988f; --faint:#66645e;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+      --shadow-lg:0 16px 50px rgba(0,0,0,.55);
     }
 
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    html{height:100%}body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
-    body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:url('benelux.png') no-repeat center center;background-size:cover;opacity:0.09;background-attachment:fixed}
-    body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-      background:
-        radial-gradient(ellipse 70% 45% at 15% 5%,#7c3aed14 0%,transparent 65%),
-        radial-gradient(ellipse 55% 40% at 85% 85%,#2563eb10 0%,transparent 65%),
-        radial-gradient(ellipse 30% 100% at 0% 50%,#07071a88 0%,transparent 50%),
-        radial-gradient(ellipse 30% 100% at 100% 50%,#07071a88 0%,transparent 50%)}
-    #app{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:2rem 2.5rem}
+    html,body{min-height:100%}
+    body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+    button{cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;border:none;background:none;color:inherit;border-radius:12px;transition:background .15s,color .15s,border-color .15s,transform .1s,box-shadow .15s}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    button:not(:disabled):active{transform:scale(.98)}
+    input{font-family:inherit}
+    svg.i{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-    /* NAV */
-    nav{display:flex;gap:4px;margin-bottom:2rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:5px}
-    nav button{flex:1;background:none;border:none;color:var(--muted);font-size:15px;font-weight:500;cursor:pointer;padding:10px 12px;border-radius:10px;transition:all .16s;font-family:inherit;letter-spacing:.01em}
-    nav button:hover{color:var(--text);background:#ffffff07}
-    nav button.active{background:var(--surface2);color:var(--text);box-shadow:0 1px 4px #00000050}
+    /* ── HEADER ── */
+    .topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+    .topbar-inner{max-width:1120px;margin:0 auto;padding:0 28px;height:68px;display:flex;align-items:center;gap:28px}
+    .brand{display:flex;align-items:center;gap:11px;cursor:pointer;user-select:none}
+    .brand-mark{width:34px;height:34px;border-radius:10px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+    .brand-mark .nl,.brand-mark .be{position:absolute;inset:0;display:flex}
+    .brand-mark .nl{flex-direction:column;clip-path:polygon(0 0,100% 0,0 100%)}
+    .brand-mark .be{clip-path:polygon(100% 0,100% 100%,0 100%)}
+    .brand-mark span{flex:1}
+    .brand-name{font-size:18px;font-weight:800;letter-spacing:-.03em}
+    .brand-name small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:-3px}
+    nav.links{display:flex;gap:4px;margin-left:auto}
+    nav.links button{padding:9px 14px;color:var(--muted);font-size:14.5px;font-weight:600;border-radius:10px}
+    nav.links button:hover{color:var(--text);background:var(--sunken)}
+    nav.links button.active{color:var(--text);background:var(--sunken)}
+    .level-chip{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:99px;background:var(--sunken);font-size:13px;font-weight:700}
+    .level-chip b{background:var(--text);color:var(--surface);border-radius:99px;padding:2px 9px;font-size:12px}
 
-    /* TYPE */
-    h2{font-size:26px;font-weight:700;margin-bottom:5px;letter-spacing:-.025em}
-    p.sub{color:var(--muted);font-size:13px;margin-bottom:1.5rem;font-weight:400}
-    button{cursor:pointer;font-family:inherit;font-size:14px;border-radius:10px;border:1px solid var(--border);padding:11px;transition:all .14s;font-weight:500}
-    button:disabled{opacity:0.3;cursor:not-allowed}
-    button:not(:disabled):active{transform:scale(.975)}
+    #app{min-height:calc(100vh - 68px)}
+    .page{max-width:1120px;margin:0 auto;padding:32px 28px 64px}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+    h1{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+    h2{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+    p.sub{color:var(--muted);font-size:14.5px;margin-top:6px}
 
-    /* METRICS */
-    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:1.5rem}
-    .metric{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;transition:border-color .18s}
-    .metric:hover{border-color:var(--border2)}
-    .metric .label{font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em}
-    .metric .value{font-size:32px;font-weight:700;letter-spacing:-.025em;line-height:1}
+    /* ── CARDS ── */
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow)}
+    .card + .card{margin-top:16px}
+    .grid > .card + .card{margin-top:0}
+    .card-title{font-size:16px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+    .card-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
+    .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+    .muted{color:var(--muted)}
+    .grid{display:grid;gap:18px}
+    .g3{grid-template-columns:1fr 1fr 1fr}
+    .g2{grid-template-columns:1fr 1fr}
+    .g-wide{grid-template-columns:1.55fr 1fr}
+    @media (max-width:900px){.g3,.g2,.g-wide{grid-template-columns:1fr}.topbar-inner{gap:14px;padding:0 16px}.page{padding:22px 16px 48px}.level-chip{display:none}}
+    @media (max-width:620px){.brand-name small{display:none}.brand-name{font-size:0}.brand-name::after{content:"";}nav.links{gap:0}nav.links button{padding:8px 8px;font-size:13px}}
+    nav.links button{white-space:nowrap}
+    .grid.keep2{grid-template-columns:1fr 1fr!important}
 
-    /* BUTTONS */
-    .btn-row{display:flex;gap:14px;margin-bottom:1.5rem}
-    .btn-review{flex:1;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border:none;font-size:16px;font-weight:700;padding:18px;border-radius:14px;box-shadow:0 2px 16px #2563eb28;letter-spacing:-.01em}
-    .btn-review:not(:disabled):hover{filter:brightness(1.1);box-shadow:0 4px 24px #2563eb44}
-    .btn-lesson{flex:1;background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;border:none;font-size:16px;font-weight:700;padding:18px;border-radius:14px;box-shadow:0 2px 16px #7c3aed28;letter-spacing:-.01em}
-    .btn-lesson:not(:disabled):hover{filter:brightness(1.1);box-shadow:0 4px 24px #7c3aed44}
-    .btn-secondary{background:var(--surface2);color:var(--text);width:100%;margin-top:10px;border:1px solid var(--border2)}
-    .btn-secondary:hover{background:#1a1a38;border-color:#ffffff22}
-    .btn-back{background:none;border:none;color:var(--muted);font-size:13px;padding:0;font-weight:500}
-    .btn-back:hover{color:var(--text)}
+    /* hero cards */
+    .hero{position:relative;overflow:hidden;border-radius:var(--radius);padding:26px 26px 24px;color:#fff;min-height:236px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+    .hero.lessons{background:linear-gradient(140deg,#ff7a2e 0%,#ff4f1a 60%,#f23d12 100%)}
+    .hero.reviews{background:linear-gradient(140deg,#3a66ff 0%,#2147c7 65%,#1b3aa6 100%)}
+    .hero.off{filter:saturate(.35) brightness(1.02)}
+    .hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);pointer-events:none}
+    .hero .ghost{position:absolute;right:18px;bottom:-26px;font-size:150px;font-weight:800;letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.12);pointer-events:none;user-select:none}
+    .hero-label{font-size:13px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.08em}
+    .hero-title{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800;letter-spacing:-.035em;margin-top:4px}
+    .hero-count{background:#fff;color:var(--c);font-size:17px;font-weight:800;border-radius:99px;padding:2px 12px;letter-spacing:-.01em}
+    .hero-text{font-size:14.5px;opacity:.9;margin-top:8px;max-width:30ch;line-height:1.5}
+    .hero-actions{margin-top:auto;padding-top:20px;display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+    .btn-hero{background:#fff;color:var(--c);padding:12px 18px;border-radius:12px;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:8px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+    .btn-hero:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+    .btn-hero:disabled{opacity:.7}
+    .link-hero{color:#fff;opacity:.85;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;padding:6px 2px}
+    .link-hero:hover{opacity:1}
 
-    /* CARDS */
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1rem}
-    .card-label{font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}
+    /* forecast */
+    .forecast-top{padding:20px 24px 16px;border-bottom:1px solid var(--line)}
+    .forecast-big{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin-top:2px}
+    .frow{display:grid;grid-template-columns:76px 1fr 44px 40px;align-items:center;gap:10px;padding:7px 24px;font-size:14px}
+    .frow .day{color:var(--muted);font-weight:600}
+    .frow .bar{height:10px;background:var(--sunken);border-radius:99px;overflow:hidden}
+    .frow .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3f6bff,#2147c7)}
+    .frow .add{font-weight:800;color:var(--blue);text-align:right;font-variant-numeric:tabular-nums}
+    html[data-theme="dark"] .frow .add{color:#7f9cff}
+    .frow .tot{color:var(--faint);text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 
-    /* LEVEL BAR */
-    .level-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.4rem 1.5rem;margin-bottom:1.25rem}
-    .level-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-    .level-title{font-size:14px;font-weight:700;letter-spacing:-.015em}
-    .level-pct{font-size:11.5px;color:var(--muted);font-weight:500}
-    .level-bar{height:8px;background:#ffffff09;border-radius:99px;overflow:hidden}
-    .level-bar-fill{height:100%;background:linear-gradient(90deg,#6d28d9,#a78bfa);border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+    /* level progress */
+    .lvl-big{display:flex;align-items:baseline;gap:10px}
+    .lvl-big b{font-size:40px;font-weight:800;letter-spacing:-.045em;line-height:1}
+    .progress{height:12px;background:var(--sunken);border-radius:99px;overflow:hidden;position:relative}
+    .progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8a63ff,#6a3df0);transition:width .6s cubic-bezier(.4,0,.2,1)}
+    .progress .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);opacity:.35;border-radius:2px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;max-height:190px;overflow:auto;padding-right:4px}
+    .chip{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:7px;cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:transform .1s}
+    .chip:hover{transform:translateY(-1px)}
 
-    /* PILLS */
-    .stage-pills{display:flex;gap:6px;flex-wrap:wrap}
-    .pill{display:flex;align-items:center;gap:6px;background:#ffffff06;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:500}
-    .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+    /* stat tiles */
+    .stat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .stat .k{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+    .stat .v{font-size:28px;font-weight:800;letter-spacing:-.035em;margin-top:6px;line-height:1.1;font-variant-numeric:tabular-nums}
+    .stat .v small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
 
-    /* SESSION */
-    .session-wrap{max-width:640px;margin:0 auto;padding:0 1rem}
-    .session-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
-    .session-progress{height:3px;background:#ffffff07;border-radius:99px;margin-bottom:2.5rem;overflow:hidden}
-    .session-progress-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#3b82f6);border-radius:99px;transition:width .35s}
-    .stage-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;letter-spacing:.03em}
-    .direction-label{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;text-align:center}
-    .big-word{font-size:72px;font-weight:800;margin:1rem 0 .5rem;text-align:center;letter-spacing:-.035em;line-height:1.05}
-    .prompt-label{font-size:13px;color:var(--muted);margin-bottom:1.75rem;text-align:center;font-weight:500}
+    /* spread */
+    .spread{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .spread-item{border-radius:14px;padding:14px 12px;color:#fff;text-align:center}
+    .spread-item .n{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+    .spread-item .l{font-size:11.5px;font-weight:700;opacity:.9;margin-top:2px}
+    @media (max-width:620px){.spread{grid-template-columns:repeat(3,1fr)}}
 
-    #answer-input{width:100%;padding:14px 16px;font-size:17px;border-radius:12px;background:var(--surface);color:var(--text);outline:none;font-family:inherit;border:1.5px solid var(--border2);transition:border-color .14s,box-shadow .14s;font-weight:500}
-    #answer-input:focus{border-color:#7c3aed99;box-shadow:0 0 0 3px var(--purple-glow)}
-    #answer-input.correct{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a1e}
-    #answer-input.wrong{border-color:#dc2626;box-shadow:0 0 0 3px #dc26261e}
+    /* hourly chart */
+    .hours{display:flex;align-items:flex-end;gap:3px;height:120px}
+    .hours .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+    .hours .cnt{font-size:10.5px;font-weight:800;color:var(--blue);min-height:15px}
+    html[data-theme="dark"] .hours .cnt{color:#7f9cff}
+    .hours .b{width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#5a80ff,#2147c7)}
+    .hours .b.zero{height:3px!important;background:var(--sunken)}
+    .hours .h{font-size:10px;color:var(--faint);font-weight:600;margin-top:6px;white-space:nowrap;min-height:14px}
 
-    .feedback{margin:.75rem 0;padding:12px 16px;border-radius:10px;font-size:13.5px;text-align:center;font-weight:600}
-    .feedback.correct{background:#14532d1a;color:#4ade80;border:1px solid #16a34a2e}
-    .feedback.wrong{background:#7f1d1d1a;color:#f87171;border:1px solid #dc26262e}
+    /* ── BUTTONS ── */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-size:14.5px;font-weight:700}
+    .btn-primary{background:var(--text);color:var(--surface)}
+    .btn-primary:not(:disabled):hover{opacity:.88}
+    .btn-ghost{background:var(--surface);border:1px solid var(--line2);color:var(--text)}
+    .btn-ghost:hover{background:var(--sunken)}
+    .btn-danger{background:transparent;border:1px solid color-mix(in srgb,var(--red) 40%,transparent);color:var(--red)}
+    .btn-danger:hover{background:color-mix(in srgb,var(--red) 8%,transparent)}
+    .btn-block{width:100%}
+    .btn-secondary{width:100%;background:var(--surface);border:1px solid var(--line2);color:var(--text);padding:12px;border-radius:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn-secondary:hover{background:var(--sunken)}
+    .btn-back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px}
+    .btn-back:hover{color:var(--text);background:var(--sunken)}
+    .icon-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:inherit}
+    .speak{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);color:#fff}
+    .speak:hover{background:rgba(255,255,255,.3)}
+    .speak.plain{background:var(--sunken);color:var(--muted);width:34px;height:34px}
+    .speak.plain:hover{color:var(--text)}
 
-    .check-btn{width:100%;margin-top:10px;color:#fff;border:none;font-size:15px;font-weight:700;padding:15px;border-radius:12px;letter-spacing:-.01em}
+    /* ── SESSION ── */
+    .session{max-width:760px;margin:0 auto;padding:22px 24px 60px}
+    .session-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+    .session-top .count{font-size:13.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+    .session-top .tally{margin-left:auto;display:flex;gap:6px}
+    .tally span{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:99px;background:var(--sunken);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px}
+    .tally .ok{color:var(--green)} .tally .no{color:var(--red)}
+    .session-bar{height:6px;background:var(--sunken);border-radius:99px;overflow:hidden;margin-bottom:22px}
+    .session-bar i{display:block;height:100%;background:var(--text);border-radius:99px;transition:width .35s}
+    .prompt{position:relative;border-radius:22px 22px 0 0;padding:54px 24px 48px;text-align:center;color:#fff;overflow:hidden}
+    .prompt.nl{background:linear-gradient(150deg,#3a66ff,#2147c7 60%,#1a389e)}
+    .prompt.en{background:linear-gradient(150deg,#ff7a2e,#ff4f1a 60%,#e5380e)}
+    .prompt.learn{background:linear-gradient(150deg,#8a63ff,#6a3df0 60%,#5530cf)}
+    .prompt .stage{position:absolute;top:16px;left:18px;font-size:12px;font-weight:800;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.18)}
+    .prompt .dir{position:absolute;top:16px;right:18px;font-size:12px;font-weight:700;opacity:.85}
+    .prompt .word{font-size:clamp(44px,8vw,76px);font-weight:800;letter-spacing:-.04em;line-height:1.05;word-break:break-word}
+    .prompt .sub2{font-size:15px;font-weight:600;opacity:.85;margin-top:8px}
+    .prompt .row{display:flex;align-items:center;justify-content:center;gap:14px}
+    .ask{border-radius:0 0 22px 22px;padding:11px;text-align:center;font-size:13.5px;font-weight:700;letter-spacing:.02em}
+    .ask.meaning{background:#e9e6df;color:#34322e}
+    .ask.dutch{background:#24252b;color:#f1f0ec}
+    html[data-theme="dark"] .ask.meaning{background:#2a2b31;color:#e6e4df}
+    html[data-theme="dark"] .ask.dutch{background:#050506;color:#e6e4df}
+    .answer-wrap{margin-top:18px}
+    #answer-input{width:100%;padding:17px 18px;font-size:20px;font-weight:700;text-align:center;border-radius:14px;background:var(--surface);color:var(--text);outline:none;border:2px solid var(--line2);transition:border-color .15s,box-shadow .15s,background .15s;box-shadow:var(--shadow)}
+    #answer-input::placeholder{color:var(--faint);font-weight:600}
+    #answer-input:focus{border-color:var(--text);box-shadow:0 0 0 4px color-mix(in srgb,var(--text) 8%,transparent)}
+    #answer-input.correct{border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--surface));color:var(--green)}
+    #answer-input.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--surface));color:var(--red)}
+    .feedback{margin-top:12px;padding:13px 16px;border-radius:12px;font-size:14.5px;font-weight:600;text-align:center;line-height:1.5}
+    .feedback.correct{background:color-mix(in srgb,var(--green) 10%,transparent);color:var(--green)}
+    .feedback.wrong{background:color-mix(in srgb,var(--red) 9%,transparent);color:var(--red)}
+    .feedback b{font-weight:800}
+    .feedback small{display:block;font-size:13px;opacity:.85;margin-top:2px}
+    .check-btn{width:100%;margin-top:12px;color:#fff;padding:15px;border-radius:14px;font-size:15.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--text)}
+    .check-btn.go{background:var(--text);color:var(--surface)}
+    .check-btn.ok{background:var(--green)}
+    .check-btn.no{background:var(--red)}
+    .check-btn:hover{filter:brightness(1.06)}
+    .check-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--text) 25%,transparent);outline-offset:2px}
+    .close-enough{width:100%;margin-top:8px;padding:11px;border-radius:12px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--amber) 12%,transparent);color:var(--amber)}
+    .close-enough:hover{background:color-mix(in srgb,var(--amber) 20%,transparent)}
+    .hint-keys{text-align:center;font-size:12px;color:var(--faint);margin-top:14px;font-weight:600}
+    .hint-keys kbd{font-family:inherit;font-size:11px;font-weight:800;background:var(--surface);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--muted)}
+    .learn-meaning{font-size:24px;font-weight:700;opacity:.92;margin-top:10px}
+    .tag{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
 
-    .stats-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 0;margin-top:1.25rem;display:flex;font-size:13px;font-weight:700}
-    .stats-bar span{flex:1;text-align:center;padding:2px 0}
-    .stats-bar span:nth-child(1){color:#4ade80}
-    .stats-bar span:nth-child(2){color:#f87171;border-left:1px solid var(--border);border-right:1px solid var(--border)}
-    .stats-bar span:nth-child(3){color:var(--muted)}
+    /* ── DONE / LEVELUP ── */
+    .done{max-width:460px;margin:60px auto;padding:40px 32px;text-align:center}
+    .done .badge{width:72px;height:72px;border-radius:22px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green)}
+    .done .badge svg{width:36px;height:36px}
+    .done .score{font-size:54px;font-weight:800;letter-spacing:-.05em;margin:10px 0 2px}
+    .levelup-num{font-size:120px;font-weight:800;letter-spacing:-.07em;line-height:1;margin:6px 0 4px;background:linear-gradient(135deg,#ff5a1f,#ff8a3d 40%,#3f6bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 
-    /* DONE / LEVELUP */
-    .done-screen{text-align:center;padding:4rem 1.5rem}
-    .done-screen .emoji{font-size:56px;margin-bottom:1.25rem}
-    .done-screen h2{font-size:22px;letter-spacing:-.02em}
-    .levelup-screen{text-align:center;padding:4rem 1.5rem}
-    .levelup-num{font-size:100px;font-weight:800;background:linear-gradient(135deg,#7c3aed,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin:1rem 0;letter-spacing:-.05em}
-
-    /* BROWSE */
-    .browse-level-section{margin-bottom:2rem}
-    .browse-level-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-    .browse-level-badge{background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.03em}
-    .browse-level-title{font-size:13px;font-weight:500;color:var(--muted)}
-    .browse-level-lock{font-size:12px;color:#374151;margin-left:auto}
-    .browse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
-    .browse-card{border-radius:10px;padding:9px 6px;text-align:center;cursor:pointer;border:1px solid transparent;transition:transform .12s,box-shadow .12s}
-    .browse-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px #00000050}
-    .browse-card .dutch{font-size:14px;font-weight:700;margin-bottom:2px;letter-spacing:-.01em}
-    .browse-card .english{font-size:10px;opacity:.6;font-weight:500}
-    .browse-card.locked{background:#0e0e26;border-color:#ffffff06;opacity:.3;cursor:default}
+    /* ── BROWSE ── */
+    .search{position:relative}
+    .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--faint)}
+    .search input{width:100%;padding:14px 16px 14px 46px;font-size:15px;font-weight:600;border-radius:14px;background:var(--surface);color:var(--text);border:1px solid var(--line2);outline:none;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+    .search input:focus{border-color:var(--text);box-shadow:0 0 0 4px color-mix(in srgb,var(--text) 7%,transparent)}
+    .type-summary{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 28px}
+    .type-summary div{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px 6px 10px;font-size:13px;font-weight:700}
+    .type-summary i{width:8px;height:8px;border-radius:50%}
+    .lvl-section{margin-bottom:36px}
+    .lvl-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;position:sticky;top:68px;background:var(--bg);padding:10px 0;z-index:5}
+    .lvl-badge{font-size:13px;font-weight:800;padding:5px 12px;border-radius:10px;background:var(--text);color:var(--surface)}
+    .lvl-badge.locked{background:var(--sunken);color:var(--faint)}
+    .lvl-meta{font-size:13.5px;color:var(--muted);font-weight:600}
+    .lvl-state{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px}
+    .type-row{display:flex;align-items:center;gap:8px;margin:14px 0 10px}
+    .browse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+    .browse-card{border-radius:12px;padding:11px 8px;text-align:center;cursor:pointer;border:1px solid transparent;transition:transform .12s,box-shadow .12s}
+    .browse-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+    .browse-card .dutch{font-size:14.5px;font-weight:800;letter-spacing:-.01em;word-break:break-word}
+    .browse-card .english{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .browse-card .lv{font-size:10px;color:var(--faint);font-weight:800;margin-bottom:2px}
+    .browse-card.locked{background:transparent;border:1px dashed var(--line2);cursor:default;opacity:.6}
     .browse-card.locked:hover{transform:none;box-shadow:none}
+    .browse-card.locked .dutch{color:var(--faint)}
 
+    /* ── SETTINGS ── */
+    .setting{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+    .setting:first-of-type{border-top:none;padding-top:4px}
+    .setting .t{font-size:15px;font-weight:700}
+    .setting .d{font-size:13px;color:var(--muted);margin-top:2px}
+    .switch{position:relative;width:44px;height:26px;flex-shrink:0}
+    .switch input{opacity:0;width:0;height:0}
+    .switch span{position:absolute;inset:0;background:var(--line2);border-radius:99px;transition:background .18s;cursor:pointer}
+    .switch span::before{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .18s}
+    .switch input:checked + span{background:var(--text)}
+    .switch input:checked + span::before{transform:translateX(18px)}
+    html[data-theme="dark"] .switch input:checked + span::before{background:var(--bg)}
+    .seg{display:flex;background:var(--sunken);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+    .seg button{flex:1;padding:10px 12px;border-radius:9px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+    .seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+    input[type=range]{accent-color:var(--text)}
+    .range-val{font-size:24px;font-weight:800;letter-spacing:-.03em;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 
+    /* ── STAGE POPUP ── */
+    .stage-popup{position:fixed;top:84px;left:50%;transform:translate(-50%,-10px);z-index:300;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:99px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);opacity:0;transition:all .28s cubic-bezier(.34,1.56,.64,1)}
+    .stage-popup.show{opacity:1;transform:translate(-50%,0)}
+    .stage-popup.hide{opacity:0;transform:translate(-50%,-10px);transition:all .25s ease}
+    .stage-popup-badge{padding:6px 14px;border-radius:99px;font-size:14px;font-weight:800;white-space:nowrap}
+    .stage-popup-label{font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 
-    /* ── STAGE UP POPUP ── */
-    .stage-popup{
-      position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.8);
-      z-index:300;pointer-events:none;
-      display:flex;flex-direction:column;align-items:center;gap:6px;
-      opacity:0;transition:all .25s cubic-bezier(.34,1.56,.64,1);
-    }
-    .stage-popup.show{opacity:1;transform:translate(-50%,-60%) scale(1)}
-    .stage-popup.hide{opacity:0;transform:translate(-50%,-70%) scale(0.9);transition:all .3s ease}
-    .stage-popup-badge{
-      padding:10px 24px;border-radius:99px;
-      font-size:18px;font-weight:800;letter-spacing:.02em;
-      box-shadow:0 8px 32px #00000060;
-      white-space:nowrap;
-    }
-    .stage-popup-label{
-      font-size:12px;font-weight:700;color:#fff;
-      text-transform:uppercase;letter-spacing:.1em;opacity:.8;
-    }
     /* ── INFO PANEL ── */
-    .info-panel{
-      position:fixed;bottom:0;left:0;right:0;z-index:200;
-      background:#0e0e26;border-top:1px solid var(--border2);
-      border-radius:20px 20px 0 0;
-      box-shadow:0 -8px 40px #00000080;
-      max-height:75vh;overflow-y:auto;
-      transform:translateY(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);
-    }
-    .info-panel.open{transform:translateY(0)}
-    .info-panel-tabs{display:flex;border-bottom:1px solid var(--border);position:sticky;top:0;background:#0e0e26;z-index:1;border-radius:20px 20px 0 0;overflow:hidden}
-    .info-panel-tab{flex:1;padding:13px 8px;font-size:13px;font-weight:600;color:var(--muted);background:none;border:none;border-radius:0;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;letter-spacing:.01em}
-    .info-panel-tab.active{color:var(--text);border-bottom-color:var(--purple-bright)}
-    .info-panel-tab:hover{color:var(--text);background:#ffffff05}
-    .info-panel-body{padding:1.25rem 1.5rem 2rem}
-    .info-section-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
-    .info-content{font-size:14px;line-height:1.7;color:#c4c4d8}
-    .info-content b{color:var(--text);font-weight:600}
-    .info-pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;margin-right:6px;margin-bottom:4px}
-    .info-toggle-btn{
-      display:flex;align-items:center;justify-content:center;gap:6px;
-      width:100%;margin-top:10px;padding:11px;
-      background:#ffffff07;border:1px solid var(--border);
-      border-radius:10px;color:var(--muted);font-size:13px;font-weight:600;
-      cursor:pointer;transition:all .15s;
-    }
-    .info-toggle-btn:hover{background:#ffffff0f;color:var(--text)}
-    .info-toggle-btn.panel-open{color:var(--purple-bright);border-color:var(--purple-bright)44;background:var(--purple-glow)}
+    .info-panel{position:fixed;bottom:0;left:50%;width:min(760px,100%);z-index:200;background:var(--surface);border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;box-shadow:var(--shadow-lg);max-height:72vh;overflow-y:auto;transform:translate(-50%,105%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+    .info-panel.open{transform:translate(-50%,0)}
+    .info-panel-tabs{display:flex;gap:4px;padding:10px 10px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
+    .info-panel-tab{padding:12px 16px;font-size:14px;font-weight:700;color:var(--muted);border-radius:10px 10px 0 0;border-bottom:2px solid transparent}
+    .info-panel-tab.active{color:var(--text);border-bottom-color:var(--text)}
+    .info-panel-tab:hover{color:var(--text)}
+    .info-panel-body{padding:20px 24px 30px}
+    .info-content{font-size:15px;line-height:1.75;color:var(--text)}
+    .info-content b{font-weight:800}
+    .info-toggle-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--muted);font-size:14px;font-weight:700}
+    .info-toggle-btn:hover,.info-toggle-btn.panel-open{color:var(--text);background:var(--sunken)}
     .loading-dots::after{content:'...';animation:dots 1.2s steps(4,end) infinite}
     @keyframes dots{0%,20%{content:'.'}40%{content:'..'}60%,100%{content:'...'}}
 
-    /* ── LESSON PICKER ── */
-    .picker-grid{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:1rem}
-    .picker-word{
-      padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;
-      cursor:pointer;border:1.5px solid transparent;
-      background:#1a1a3a;color:var(--muted);
-      transition:all .14s;letter-spacing:-.01em;user-select:none;
-    }
-    .picker-word:hover{border-color:var(--border2);color:var(--text)}
-    .picker-word.selected{background:var(--purple-glow);border-color:var(--purple-bright);color:var(--purple-bright)}
-    .picker-word.selected:hover{background:#7c3aed44}
-    /* MODAL */
-    .modal-bg{position:fixed;inset:0;background:#00000090;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem;animation:fadein .14s}
+    /* ── PICKER ── */
+    .picker-grid{display:flex;flex-wrap:wrap;gap:8px}
+    .picker-word{padding:8px 13px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid var(--line2);background:var(--surface);color:var(--text);transition:all .12s;user-select:none}
+    .picker-word:hover{border-color:var(--text)}
+    .picker-word.selected{background:var(--text);border-color:var(--text);color:var(--surface)}
+    .picker-word.done{opacity:.4;cursor:default;border-style:dashed}
+    .sticky-cta{position:sticky;bottom:18px;margin-top:18px}
+    .sticky-cta .btn{box-shadow:var(--shadow-lg)}
 
-    @keyframes shake{
-      0%,100%{transform:translateX(0)}
-      15%{transform:translateX(-6px)}
-      30%{transform:translateX(6px)}
-      45%{transform:translateX(-5px)}
-      60%{transform:translateX(5px)}
-      75%{transform:translateX(-3px)}
-      90%{transform:translateX(3px)}
-    }
-    .shake{animation:shake .4s ease}
-    .near-miss-hint{
-      margin:.5rem 0;padding:9px 14px;border-radius:8px;
-      background:#78350f22;color:#fbbf24;border:1px solid #78350f44;
-      font-size:13px;font-weight:500;text-align:center;
-    }
-    @keyframes fadein{from{opacity:0}to{opacity:1}}
-    .modal{background:#111130;border-radius:20px;padding:1.75rem;max-width:390px;width:100%;border:1px solid var(--border2);box-shadow:0 32px 80px #00000099;animation:slideup .16s cubic-bezier(.4,0,.2,1)}
-    @keyframes slideup{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
-    .modal-word{font-size:50px;font-weight:800;text-align:center;margin-bottom:4px;letter-spacing:-.035em}
-    .modal-article{font-size:14px;color:var(--muted);text-align:center;margin-bottom:5px;font-weight:500}
-    .modal-english{font-size:19px;color:#9ca3af;text-align:center;margin-bottom:1.25rem;font-weight:600}
-    .modal-row{display:flex;justify-content:space-between;font-size:13px;padding:9px 0;border-bottom:1px solid var(--border);font-weight:500}
-    .modal-row:last-child{border-bottom:none}
+    /* ── SRS GUIDE ── */
+    .timeline-row{display:flex;gap:16px}
+    .timeline-rail{display:flex;flex-direction:column;align-items:center;width:14px;flex-shrink:0;padding-top:5px}
+    .timeline-rail .dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+    .timeline-rail .line{width:2px;flex:1;background:var(--line);margin-top:4px}
+    .timeline-body{flex:1;padding-bottom:22px}
+    .mini-bar{height:6px;background:var(--sunken);border-radius:99px;max-width:200px;flex:1;overflow:hidden}
+    .mini-bar i{display:block;height:100%;border-radius:99px}
+    .tip{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+    .tip:first-child{border-top:none;padding-top:0}
+    .tip .ic{width:36px;height:36px;border-radius:10px;background:var(--sunken);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text)}
+
+    /* ── MODAL ── */
+    .modal-bg{position:fixed;inset:0;background:rgba(10,10,14,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;animation:fadein .15s}
+    .modal{background:var(--surface);border-radius:22px;max-width:440px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--line);box-shadow:var(--shadow-lg);animation:slideup .18s cubic-bezier(.4,0,.2,1)}
+    .modal-hero{padding:30px 24px 24px;text-align:center;color:#fff;position:relative}
+    .modal-word{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+    .modal-article{font-size:14px;opacity:.85;font-weight:600;margin-top:2px}
+    .modal-english{font-size:19px;font-weight:700;opacity:.95;margin-top:8px}
+    .modal-body{padding:8px 24px 22px}
+    .modal-row{display:flex;justify-content:space-between;font-size:14px;padding:11px 0;border-bottom:1px solid var(--line);font-weight:600}
     .modal-row span:first-child{color:var(--muted)}
-    .modal-close{width:100%;margin-top:1.1rem;background:#1a1a3a;color:var(--text);border:1px solid var(--border2);font-weight:600}
+    .modal-sec{margin-top:18px}
+    .modal-sec .card-label{margin-bottom:6px}
+    .modal-sec .txt{font-size:14px;line-height:1.7}
+    .syn{display:inline-flex;align-items:center;gap:6px;background:var(--sunken);border-radius:8px;padding:4px 6px 4px 10px;font-size:13px;font-weight:700;margin:0 4px 4px 0}
+    .syn button{color:var(--muted);font-size:16px;line-height:1;padding:0 4px;border-radius:6px}
+    .syn button:hover{color:var(--red)}
+    .field{flex:1;padding:10px 12px;font-size:14px;border-radius:10px;background:var(--surface2);color:var(--text);border:1px solid var(--line2);outline:none;font-weight:600}
+    .field:focus{border-color:var(--text)}
+    @keyframes fadein{from{opacity:0}to{opacity:1}}
+    @keyframes slideup{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+    @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-6px)}30%{transform:translateX(6px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}90%{transform:translateX(3px)}}
+    .shake{animation:shake .4s ease}
+    .near-miss-hint{margin-top:10px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 12%,transparent);color:var(--amber);font-size:14px;font-weight:700;text-align:center}
   </style>
 </head>
 <body>
 
-<div style="position:fixed;top:20px;left:24px;z-index:50;width:144px;height:96px;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px #00000070;opacity:0.92">
-  <!-- Netherlands triangle: top-left, using clip-path -->
-  <!-- NL stripes rendered as full flag then clipped to left triangle -->
-  <div style="position:absolute;inset:0;display:flex;flex-direction:column;clip-path:polygon(0 0,100% 0,0 100%)">
-    <div style="flex:1;background:#AE1C28"></div>
-    <div style="flex:1;background:#FFFFFF"></div>
-    <div style="flex:1;background:#21468B"></div>
-  </div>
-  <!-- Belgium triangle: bottom-right, clipped to right triangle -->
-  <div style="position:absolute;inset:0;display:flex;flex-direction:row;clip-path:polygon(100% 0,100% 100%,0 100%)">
-    <div style="flex:1;background:#000000"></div>
-    <div style="flex:1;background:#FAE042"></div>
-    <div style="flex:1;background:#EF3340"></div>
-  </div>
-</div>
 <div id="app"><p style="text-align:center;padding:3rem;color:#888">Loading...</p></div>
 <script>
 const SRS_STAGES   = ["Apprentice 1","Apprentice 2","Apprentice 3","Apprentice 4","Guru 1","Guru 2","Master","Enlightened","Burned"];
@@ -256,7 +342,7 @@ const HOUR_MS = 3600000;
 let settings = {
   lessonsPerDay: 15,
   reviewOrder: "shuffle",   // "shuffle" | "level" | "stage"
-  lightMode: false,
+  darkMode: false,
   autoPlay: true,
   slowAudio: false,
 };
@@ -268,15 +354,6 @@ function loadSettings(){
 function saveSettings(){
   localStorage.setItem("dutch-settings",JSON.stringify(settings));
   applyTheme();
-}
-function applyTheme(){
-  if(settings.lightMode){
-    document.body.style.background="#f5f5f0";
-    document.body.style.color="#1a1a2e";
-  } else {
-    document.body.style.background="#0a0a1a";
-    document.body.style.color="#f0f0f0";
-  }
 }
 
 let VOCAB=[], progress={}, currentLevel=1;
@@ -556,11 +633,6 @@ function speak(text, lang="nl-NL"){
   if(dutch) u.voice = dutch;
   speechSynthesis.speak(u);
 }
-function speakBtn(text, lang="nl-NL", size="15px"){
-  return `<button onclick="event.stopPropagation();speak('${text.replace(/'/g,"\'")}','${lang}')"
-    style="background:none;border:1px solid var(--border2);border-radius:8px;padding:6px 10px;color:var(--muted);font-size:${size};cursor:pointer;transition:all .14s;line-height:1"
-    title="Play audio">🔊</button>`;
-}
 
 
 
@@ -613,11 +685,11 @@ function showStagePopup(oldStage, newStage){
     "Apprentice 2": ["Apprentice II","Building memory..."],
     "Apprentice 3": ["Apprentice III","Getting there!"],
     "Apprentice 4": ["Apprentice IV","Almost Guru!"],
-    "Guru 1":       ["Guru I 🎉","Guru reached!"],
-    "Guru 2":       ["Guru II 🎉","Locking it in!"],
-    "Master":       ["Master ⭐","You know this word!"],
-    "Enlightened":  ["Enlightened ✨","Nearly burned!"],
-    "Burned":       ["Burned 🔥","You'll never forget this!"],
+    "Guru 1":       ["Guru I","Guru reached!"],
+    "Guru 2":       ["Guru II","Locking it in!"],
+    "Master":       ["Master","You know this word!"],
+    "Enlightened":  ["Enlightened","Nearly burned!"],
+    "Burned":       ["Burned","You'll never forget this!"],
   };
 
   const [label, sub] = messages[stageName] || [stageName, "Level up!"];
@@ -836,547 +908,17 @@ function submitLesson(){
   setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
 }
 
-function navHTML(active){
-  return `<nav>
-    <button class="${active==="dashboard"?"active":""}" onclick="screen='dashboard';selectedWord=null;render()">Dashboard</button>
-    <button class="${active==="browse"?"active":""}" onclick="screen='browse';render()">Browse</button>
-    <button class="${active==="settings"?"active":""}" onclick="screen='settings';render()">Settings</button>
-    <button class="${active==="srs"?"active":""}" onclick="screen='srs';render()">SRS Guide</button>
-  </nav>`;
-}
 
-function render(){
-  const app=document.getElementById("app");
 
-  if(showLevelUp){
-    app.innerHTML=`<div class="levelup-screen">
-      <div style="font-size:64px">🎉</div>
-      <p style="color:#888;margin-top:1rem">Level up!</p>
-      <div class="levelup-num">${currentLevel}</div>
-      <p style="color:#888;margin-bottom:2rem">Level ${currentLevel} unlocked!</p>
-      <button class="btn-secondary" style="max-width:200px;margin:0 auto" onclick="showLevelUp=false;screen='dashboard';render()">Continue</button>
-    </div>`; return;
-  }
 
-  if(sessionDone){
-    app.innerHTML=`<div class="done-screen">
-      <div class="emoji">🎉</div>
-      <h2>${screen==="lesson"?"Lessons complete!":"Reviews complete!"}</h2>
-      <p style="color:#888;margin:.5rem 0 1.5rem">${sessionCorrect}/${sessionTotal} correct (${sessionTotal>0?Math.round(sessionCorrect/sessionTotal*100):0}%)</p>
-      <button class="btn-secondary" onclick="screen='dashboard';sessionDone=false;render()">Back to dashboard</button>
-    </div>`; return;
-  }
 
-  if(screen==="dashboard") renderDashboard(app);
-  else if(screen==="browse") renderBrowse(app);
-  else if(screen==="lesson") renderLesson(app);
-  else if(screen==="review") renderReview(app);
-  else if(screen==="settings") renderSettings(app);
-  else if(screen==="srs") renderSRS(app);
-  else if(screen==="picker") renderPicker(app);
-}
 
-function renderDashboard(app){
-  const due=dueReviews().length, lessons=availableLessons().length;
-  const sc=stageCounts(), burned=sc["Burned"]||0;
-  const pct=Math.round(levelProgress(currentLevel)*100);
-  const gurus=guruCount(currentLevel), total=wordsForLevel(currentLevel).length;
-  const needed=Math.ceil(total*GURU_THRESHOLD);
-  const streak=getStreak();
-  const todayMs=parseInt(localStorage.getItem("dutch-time-date")===new Date().toDateString()?localStorage.getItem("dutch-time-today")||"0":"0");
 
-  let totalC=0,totalT=0;
-  VOCAB.forEach(w=>{ const d=JSON.parse(localStorage.getItem(`dutch-acc-${w.id}`)||'{"c":0,"t":0}'); totalC+=d.c; totalT+=d.t; });
-  const overallAcc=totalT>0?Math.round(totalC/totalT*100):null;
-
-  const pillsHTML=["Apprentice","Guru","Master","Enlightened","Burned"].map(g=>{
-    const count=Object.entries(sc).filter(([k])=>k.startsWith(g)).reduce((a,[,v])=>a+v,0);
-    const color=STAGE_COLORS[g+" 1"]||STAGE_COLORS[g];
-    return `<div class="pill"><span class="dot" style="background:${color}"></span><span style="color:#aaa">${g}</span><span style="font-weight:500">${count}</span></div>`;
-  }).join("");
-
-  const upcoming=getUpcomingReviews();
-  const forecast=getDailyForecast();
-  const next24=upcoming.reduce((a,b)=>a+b,0);
-  const maxBar=Math.max(...upcoming,1);
-  const now=new Date();
-
-  const chartBars=upcoming.map((count,i)=>{
-    const h=new Date(Date.now()+(i+1)*HOUR_MS).getHours();
-    const ampm=h>=12?"pm":"am";
-    const rawLabel=h===0?"12am":h===12?"12pm":h>12?`${h-12}${ampm}`:`${h}${ampm}`;
-    // only show label every 3 hours to avoid clutter
-    const showLabel=(i===0)||(h%3===0);
-    const label=showLabel?rawLabel:"";
-    const height=count>0?Math.max(Math.round(count/maxBar*70),6):0;
-    const hasCount=count>0;
-    return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0">
-      <span style="font-size:10px;font-weight:600;color:var(--purple-bright);min-height:14px">${hasCount?count:""}</span>
-      <div style="width:100%;display:flex;align-items:flex-end;flex:1">
-        <div style="width:100%;height:${height}px;background:${hasCount?"linear-gradient(180deg,#a78bfa,#7c3aed)":"transparent"};border-radius:4px 4px 0 0;transition:height .3s"></div>
-      </div>
-      <span style="font-size:9px;color:${showLabel?"var(--muted)":"transparent"};white-space:nowrap;font-weight:500">${label||"·"}</span>
-    </div>`;
-  }).join("");
-
-  const forecastRows=forecast.map((d,i)=>{
-    const maxDay=Math.max(...forecast.map(x=>x.count),1);
-    const barW=d.count>0?Math.max(Math.round(d.count/maxDay*100),8):0;
-    return `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:0.5px solid #1a1a2e">
-      <span style="font-size:13px;color:#888;width:52px;flex-shrink:0">${d.label}</span>
-      <div style="flex:1;background:#1a1a2e;border-radius:3px;height:18px;overflow:hidden">
-        <div style="width:${barW}%;height:100%;background:#16a34a;border-radius:3px"></div>
-      </div>
-      <span style="font-size:12px;color:#16a34a;width:36px;text-align:right;flex-shrink:0">+${d.count}</span>
-      <span style="font-size:12px;color:#888;width:32px;text-align:right;flex-shrink:0">${d.total}</span>
-    </div>`;
-  }).join("");
-
-  app.innerHTML=`${navHTML("dashboard")}
-    <h2>🇳🇱 Dutch Vocab</h2><p class="sub">Spaced repetition system</p>
-
-    <div class="level-bar-wrap">
-      <div class="level-header"><span class="level-title">Level ${currentLevel} / ${MAX_LEVEL}</span><span class="level-pct">${gurus}/${needed} Guru to level up</span></div>
-      <div class="level-bar"><div class="level-bar-fill" style="width:${Math.min(pct,100)}%"></div></div>
-    </div>
-
-    <div class="grid-3">
-      <div class="metric"><div class="label">Reviews due</div><div class="value" style="color:#2563eb">${due}</div></div>
-      <div class="metric"><div class="label">Lessons today</div><div class="value" style="color:#8a5cf6">${lessons}</div></div>
-      <div class="metric"><div class="label">Words burned</div><div class="value" style="color:#16a34a">${burned}</div></div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem">
-      <div class="metric"><div class="label">🔥 Streak</div><div class="value" style="color:#f59e0b">${streak}<span style="font-size:14px;color:#888"> days</span></div></div>
-      <div class="metric"><div class="label">🎯 Accuracy</div><div class="value" style="color:#e85d9b">${overallAcc!==null?overallAcc+"%":"—"}</div></div>
-      <div class="metric"><div class="label">⏱ Today</div><div class="value" style="color:#0ea5e9;font-size:20px">${todayMs>0?formatTime(todayMs):"—"}</div></div>
-    </div>
-
-    <div class="btn-row">
-      <button class="btn-review" onclick="startReviews()" ${due===0?"disabled":""}>Start reviews (${due})</button>
-      <button class="btn-lesson" onclick="startLessons()" ${lessons===0?"disabled":""}>Start lessons (${lessons})</button>
-    </div>
-    <div style="display:flex;justify-content:flex-end;margin-top:-8px;margin-bottom:1rem">
-      <button onclick="openLessonPicker()" style="background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:4px 0;cursor:pointer;display:flex;align-items:center;gap:4px">
-        <span style="font-size:14px">⚡</span> Lesson Picker
-      </button>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem">
-      <div class="card" style="margin-bottom:0">
-        <div class="card-label">Next 24 hours · ${next24} items</div>
-        <div style="display:flex;align-items:stretch;gap:2px;height:100px;padding-top:4px">
-          ${chartBars}
-        </div>
-      </div>
-      <div class="card" style="margin-bottom:0">
-        <div class="card-label">7-day forecast</div>
-        <div style="margin-top:4px">${forecastRows}</div>
-      </div>
-    </div>
-
-    <div class="card"><div class="card-label">SRS progress</div><div class="stage-pills">${pillsHTML}</div></div>`;
-}
-
-function renderBrowse(app){
-  const q = browseSearch.trim().toLowerCase();
-  const maxLevel=Math.ceil(VOCAB.length/WORDS_PER_LEVEL);
-
-  // Search mode — flat results across all words
-  if(q){
-    const results = VOCAB.filter(w=>
-      w.dutch.toLowerCase().includes(q) ||
-      w.english.toLowerCase().includes(q)
-    );
-    const cards = results.map(w=>{
-      const unlocked = Math.ceil(w.id/WORDS_PER_LEVEL)<=currentLevel;
-      const wcolor = stageColor(w);
-      const lvl = Math.ceil(w.id/WORDS_PER_LEVEL);
-      return `<div class="browse-card${!unlocked?" locked":""}" style="${unlocked?"background:"+wcolor+"22;border-color:"+wcolor+"44":""}" onclick="${unlocked?"openWord("+w.id+")":""}">
-        <div style="font-size:9px;color:var(--muted);font-weight:600;margin-bottom:3px">LVL ${lvl}</div>
-        <div class="dutch" style="color:${unlocked?wcolor:"#444"}">${w.dutch}</div>
-        <div class="english">${unlocked?w.english:"???"}</div>
-      </div>`;
-    }).join("");
-
-    app.innerHTML=`${navHTML("browse")}
-      <h2 style="margin-bottom:1rem">Browse</h2>
-      <div style="position:relative;margin-bottom:1.5rem">
-        <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px">🔍</span>
-        <input id="browse-search" type="text" value="${q.replace(/"/g,'&quot;')}" placeholder="Search Dutch or English…"
-          style="width:100%;padding:13px 16px 13px 42px;font-size:15px;border-radius:12px;background:var(--surface);color:var(--text);border:1.5px solid var(--purple-bright);outline:none;font-family:inherit;font-weight:500"
-          oninput="browseSearch=this.value;renderBrowse(document.getElementById('app'))"/>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">${results.length} result${results.length!==1?"s":""} for "<b style="color:var(--text)">${q}</b>"</p>
-      ${results.length?`<div class="browse-grid">${cards}</div>`:`<div style="text-align:center;padding:3rem;color:var(--muted)">No words found</div>`}
-      ${selectedWord?renderModal():""}`;
-
-    // keep focus + cursor at end
-    const inp=document.getElementById("browse-search");
-    if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); }
-    return;
-  }
-
-  // Normal mode
-  let html="";
-  for(let lvl=1;lvl<=maxLevel;lvl++){
-    const words=wordsForLevel(lvl), unlocked=lvl<=currentLevel;
-    const guruPct=Math.round(levelProgress(lvl)*100);
-    const groups={noun:[],verb:[],adjective:[],adverb:[],other:[]};
-    words.forEach(w=>groups[detectType(w)].push(w));
-    let groupsHTML="";
-    for(const [type,ws] of Object.entries(groups)){
-      if(!ws.length) continue;
-      const color=TYPE_COLORS[type];
-      const cards=ws.map(w=>{
-        const wcolor=stageColor(w), locked=!unlocked;
-        return `<div class="browse-card${locked?" locked":""}" style="${locked?"":"background:"+wcolor+"22;border-color:"+wcolor+"44"}" onclick="${locked?"":"openWord("+w.id+")"}">
-          <div class="dutch" style="color:${locked?"#444":wcolor}">${w.dutch}</div>
-          <div class="english">${locked?"???":w.english}</div>
-        </div>`;
-      }).join("");
-      groupsHTML+=`<div style="margin-bottom:1rem">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-          <span style="background:${color}22;color:${color};font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px">${TYPE_LABELS[type]}</span>
-          <span style="font-size:12px;color:var(--muted)">${ws.length} words</span>
-        </div>
-        <div class="browse-grid">${cards}</div>
-      </div>`;
-    }
-    html+=`<div class="browse-level-section">
-      <div class="browse-level-header">
-        <span class="browse-level-badge">Level ${lvl}</span>
-        <span class="browse-level-title">${words.length} words</span>
-        <span class="browse-level-lock">${unlocked?(lvl===currentLevel?guruPct+"% to next level":"✓ complete"):"🔒 locked"}</span>
-      </div>
-      ${groupsHTML}
-    </div>`;
-  }
-
-  const typeCounts={noun:0,verb:0,adjective:0,adverb:0,other:0};
-  VOCAB.forEach(w=>{ if(progress[w.id]?.lessonDone) typeCounts[detectType(w)]++; });
-  const summaryHTML=Object.entries(typeCounts).map(([type,count])=>`
-    <div style="text-align:center">
-      <div style="font-size:11px;color:${TYPE_COLORS[type]};font-weight:600;margin-bottom:2px">${TYPE_LABELS[type]}</div>
-      <div style="font-size:18px;font-weight:500">${count}</div>
-    </div>`).join("");
-
-  app.innerHTML=`${navHTML("browse")}
-    <h2 style="margin-bottom:1rem">Browse</h2>
-    <div style="position:relative;margin-bottom:1.5rem">
-      <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px">🔍</span>
-      <input id="browse-search" type="text" placeholder="Search Dutch or English…"
-        style="width:100%;padding:13px 16px 13px 42px;font-size:15px;border-radius:12px;background:var(--surface);color:var(--text);border:1.5px solid var(--border2);outline:none;font-family:inherit;font-weight:500;transition:border-color .15s"
-        onfocus="this.style.borderColor='var(--purple-bright)'" onblur="this.style.borderColor='var(--border2)'"
-        oninput="browseSearch=this.value;renderBrowse(document.getElementById('app'))"/>
-    </div>
-    <div style="display:flex;justify-content:space-around;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem;margin-bottom:1.5rem">
-      ${summaryHTML}
-    </div>
-    ${html}
-    ${selectedWord?renderModal():""}`;
-}
-
-function openWord(id){ selectedWord=VOCAB.find(w=>w.id===id); render(); }
-function closeModal(){ selectedWord=null; render(); }
-function renderModal(){
-  const w=selectedWord, p=progress[w.id];
-  const stage=p?.lessonDone?SRS_STAGES[p.stage]:"Not started";
-  const color=stageColor(w);
-  const next=p?.lessonDone&&p.nextReview>Date.now()?new Date(p.nextReview).toLocaleDateString():p?.lessonDone?"Due now":"—";
-  const acc=getAccuracy(w.id);
-  const type=detectType(w);
-  const typeColor=TYPE_COLORS[type];
-  const syns=getSynonyms(w.id);
-  const synHTML=syns.map(s=>`
-    <span style="display:inline-flex;align-items:center;gap:4px;background:#1e1e3f;border:1px solid var(--border2);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:500;margin:2px">
-      ${s}
-      <button onclick="removeSynonym(${w.id},'${s}');selectedWord=VOCAB.find(x=>x.id===${w.id});render()" style="background:none;border:none;color:var(--muted);padding:0;font-size:14px;line-height:1;cursor:pointer;margin-left:2px">×</button>
-    </span>`).join("");
-  // trigger info fetch if not cached
-  if(!infoPanelCache[w.id]) fetchWordInfo(w);
-  const cached=infoPanelCache[w.id];
-  const langColors={"Germanic":"#2563eb","French":"#e85d9b","Latin":"#f59e0b","English":"#16a34a","Greek":"#8b5cf6","Arabic":"#06b6d4","Spanish":"#f97316","Dutch":"#2563eb","Unknown":"#6b7280"};
-  const lang=cached?.etymology||null;
-  const langColor=lang?langColors[lang]||"#6b7280":null;
-
-  return `<div class="modal-bg" onclick="closeModal();closeInfoPanel()"><div class="modal" onclick="event.stopPropagation()">
-    <div style="text-align:center;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
-      <span style="background:${typeColor}22;color:${typeColor};font-size:11px;font-weight:600;padding:3px 10px;border-radius:4px">${TYPE_LABELS[type]}</span>
-      ${lang?`<span style="background:${langColor}22;color:${langColor};font-size:11px;font-weight:600;padding:3px 10px;border-radius:4px">${lang}</span>`:`<span style="font-size:11px;color:var(--muted)">loading origin…</span>`}
-    </div>
-    <div class="modal-word" style="color:${color}">${w.dutch}</div>
-    ${w.article?`<div class="modal-article">${w.article} ${w.dutch}</div>`:""}
-    <div class="modal-english">${w.english}</div>
-    <div class="modal-row"><span>SRS stage</span><span style="color:${color};font-weight:600">${stage}</span></div>
-    <div class="modal-row"><span>Next review</span><span>${next}</span></div>
-    <div class="modal-row"><span>Accuracy</span><span>${acc!==null?acc+"%":"—"}</span></div>
-    <div class="modal-row"><span>Article</span><span>${w.article||"—"}</span></div>
-
-    ${cached?.meaning?`
-    <div style="margin-top:14px">
-      <div style="font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Meaning</div>
-      <div style="font-size:13px;line-height:1.65;color:#c4c4d8">${cached.meaning}</div>
-    </div>`:`
-    <div style="margin-top:14px;font-size:13px;color:var(--muted)"><span class="loading-dots">Loading meaning</span></div>`}
-
-    ${cached?.context?`
-    <div style="margin-top:14px">
-      <div style="font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Examples</div>
-      <div style="font-size:13px;line-height:1.75;color:#c4c4d8">${cached.context}</div>
-    </div>`:""}
-
-    <div style="margin-top:14px">
-      <div style="font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">My synonyms</div>
-      <div style="margin-bottom:8px;min-height:24px">${synHTML||'<span style="font-size:12px;color:var(--muted)">None added yet</span>'}</div>
-      <div style="display:flex;gap:6px">
-        <input id="syn-input" type="text" placeholder="Add synonym…"
-          style="flex:1;padding:8px 10px;font-size:13px;border-radius:8px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);outline:none;font-family:inherit;font-weight:500"
-          onkeydown="if(event.key==='Enter'){addSynonym(${w.id},this.value);this.value='';selectedWord=VOCAB.find(x=>x.id===${w.id});render()}"/>
-        <button onclick="addSynonym(${w.id},document.getElementById('syn-input').value);document.getElementById('syn-input').value='';selectedWord=VOCAB.find(x=>x.id===${w.id});render()"
-          style="padding:8px 14px;background:var(--purple);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600">Add</button>
-      </div>
-    </div>
-    <button class="modal-close btn-secondary" onclick="closeModal();closeInfoPanel()">Close</button>
-  </div></div>`;
-}
-
-function renderLesson(app){
-  const word=lessonQueue[lessonIdx];
-  if(lessonPhase==="learn"){
-    // auto-play Dutch word
-    if(settings.autoPlay) setTimeout(()=>speak(word.dutch),200);
-    // start fetching info
-    if(!infoPanelCache[word.id]) fetchWordInfo(word);
-    const cached=infoPanelCache[word.id];
-    const langColors={"Germanic":"#2563eb","French":"#e85d9b","Latin":"#f59e0b","English":"#16a34a","Greek":"#8b5cf6","Arabic":"#06b6d4","Spanish":"#f97316","Dutch":"#2563eb","Unknown":"#6b7280"};
-    const lang=cached?.etymology||null;
-    const langColor=lang?langColors[lang]||"#6b7280":"#6b7280";
-
-    app.innerHTML=`<div class="session-wrap">
-      <div class="session-header">
-        <button class="btn-back" onclick="screen='dashboard';render()">← back</button>
-        <span style="font-size:13px;color:var(--muted);font-weight:500">${lessonIdx+1} / ${lessonQueue.length}</span>
-      </div>
-      <div class="session-progress"><div class="session-progress-fill" style="width:${Math.round(lessonIdx/lessonQueue.length*100)}%"></div></div>
-      <div style="text-align:center">
-        <div class="direction-label">Lesson — Learn</div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:1rem 0 .25rem">
-          <div class="big-word" style="margin:0">${word.dutch}</div>
-          ${speakBtn(word.dutch)}
-        </div>
-        ${word.article?`<div style="color:var(--muted);font-size:14px;margin-bottom:4px;font-weight:500">${word.article} ${word.dutch}</div>`:""}
-        <div style="font-size:22px;color:#9ca3af;margin:.75rem 0;font-weight:600">${word.english}</div>
-        ${lang?`<div style="margin-bottom:1rem"><span style="background:${langColor}22;color:${langColor};font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px">${lang}</span></div>`:`<div style="margin-bottom:1rem;font-size:11px;color:var(--muted)">loading origin…</div>`}
-      </div>
-
-      <div style="margin-bottom:1.25rem">
-        ${cached?.meaning?`
-        <div class="card" style="margin-bottom:.6rem;text-align:left">
-          <div class="card-label">Meaning</div>
-          <div style="font-size:13px;line-height:1.65;color:#c4c4d8">${cached.meaning}</div>
-        </div>`:` 
-        <div class="card" style="margin-bottom:.6rem;color:var(--muted);font-size:13px">
-          <span class="loading-dots">Loading meaning</span>
-        </div>`}
-
-        ${cached?.context?`
-        <div class="card" style="text-align:left">
-          <div class="card-label" style="display:flex;align-items:center;justify-content:space-between">
-            <span>Examples</span>
-            ${speakBtn(cached.context.replace(/<[^>]+>/g,"").split("\n")[0]||word.dutch,"nl-NL","13px")}
-          </div>
-          <div style="font-size:13px;line-height:1.75;color:#c4c4d8">${cached.context}</div>
-        </div>`:`
-        <div class="card" style="color:var(--muted);font-size:13px">
-          <span class="loading-dots">Loading examples</span>
-        </div>`}
-      </div>
-
-      <button id="next-btn" class="check-btn" style="background:#7c3aed" onclick="advanceLesson()">Got it →</button>
-    </div>`;
-    setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
-    return;
-  }
-  const isMeaning=lessonPhase==="quiz-meaning";
-  const prompt=isMeaning?word.dutch:word.english;
-  const placeholder=isMeaning?"Type English meaning…":"Type Dutch word…";
-  const dirLabel=isMeaning?"🇳🇱 Dutch → English":"🇬🇧 English → Dutch";
-  const phaseNum=isMeaning?"1":"2";
-  const nextLabel=lessonIdx+1<lessonQueue.length||!isMeaning?"Next →":"Finish lessons";
-  const btnColor=feedback?(feedback.correct?"#16a34a":"#dc2626"):"#8a5cf6";
-  app.innerHTML=`<div class="session-wrap">
-    <div class="session-header">
-      <button class="btn-back" onclick="screen='dashboard';render()">← back</button>
-      <span style="font-size:13px;color:var(--muted);font-weight:500">${lessonIdx+1} / ${lessonQueue.length} · Quiz ${phaseNum}/2</span>
-    </div>
-    <div class="session-progress"><div class="session-progress-fill" style="width:${Math.round(lessonIdx/lessonQueue.length*100)}%"></div></div>
-    <div style="text-align:center">
-      <div class="direction-label">${dirLabel}</div>
-      <div class="big-word">${prompt}</div>
-      <div class="prompt-label">${isMeaning?"What is the English meaning?":"How do you write this in Dutch?"}</div>
-      <input id="answer-input" type="text" class="${feedback?(feedback.correct?"correct":"wrong"):""}" value="${input.replace(/"/g,'&quot;')}" placeholder="${placeholder}" ${feedback?"disabled":""}/>
-      ${feedback?`<div class="feedback ${feedback.correct?"correct":"wrong"}">${
-        feedback.correct
-          ? (feedback.closeEnough?"~ Close enough!":"✓ Correct!")
-          : feedback.crossMatch
-            ? `✗ That's the meaning of <b>${feedback.crossMatch.dutch}</b> — correct answer: ${feedback.answer}`
-            : "✗ Wrong — correct answer: "+feedback.answer
-      }</div>${closeEnoughBtn(lessonPhase==="quiz-meaning"?"meaning":"dutch")}`:""}
-      <button id="next-btn" class="check-btn" style="background:${btnColor}" onclick="submitLesson()">${feedback?nextLabel:"Check →"}</button>
-      ${infoBtnHTML(word.id)}
-    </div>
-  </div>`;
-  if(!feedback){
-    const inp=document.getElementById("answer-input");
-    inp.focus();
-    inp.addEventListener("input",e=>input=e.target.value);
-    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); submitLesson(); }});
-    if(infoPanelOpen) closeInfoPanel();
-  } else {
-    setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
-  }
-}
-
-function renderReview(app){
-  const{word,type}=reviewQueue[reviewIdx];
-  const prompt=type==="meaning"?word.dutch:word.english;
-  const label=type==="meaning"?"What is the English meaning?":"How do you write this in Dutch?";
-  const sc=STAGE_COLORS[SRS_STAGES[progress[word.id].stage]]||"#888";
-  const btnColor=feedback?(feedback.correct?"#16a34a":"#dc2626"):"#2563eb";
-  const nextLabel=reviewIdx+1<reviewQueue.length?"Next →":"Finish reviews";
-  app.innerHTML=`<div class="session-wrap">
-    <div class="session-header">
-      <button class="btn-back" onclick="screen='dashboard';render()">← back</button>
-      <span style="font-size:13px;color:var(--muted);font-weight:500">${reviewIdx+1} / ${reviewQueue.length}</span>
-      <span class="stage-badge" style="background:${sc}22;color:${sc}">${SRS_STAGES[progress[word.id].stage]}</span>
-    </div>
-    <div class="session-progress"><div class="session-progress-fill" style="width:${Math.round(reviewIdx/reviewQueue.length*100)}%"></div></div>
-    <div style="text-align:center">
-      <div class="direction-label">${type==="meaning"?"🇳🇱 Dutch → English":"🇬🇧 English → Dutch"}</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:.75rem 0 .25rem">
-        <div class="big-word" style="margin:0">${prompt}</div>
-        ${type==="meaning"?speakBtn(word.dutch):""}
-      </div>
-      <div class="prompt-label">${label}</div>
-      <input id="answer-input" type="text" class="${feedback?(feedback.correct?"correct":"wrong"):""}" value="${input.replace(/"/g,'&quot;')}" placeholder="${type==="meaning"?"Type English meaning…":"Type Dutch word…"}" ${feedback?"disabled":""}/>
-      ${feedback?`<div class="feedback ${feedback.correct?"correct":"wrong"}">${
-        feedback.correct
-          ? (feedback.closeEnough?"~ Close enough!":"✓ Correct!")
-          : feedback.crossMatch
-            ? `✗ That's the meaning of <b>${feedback.crossMatch.dutch}</b> — correct answer: ${feedback.answer}`
-            : "✗ Wrong — correct answer: "+feedback.answer
-      }${!feedback.correct&&type==="dutch"&&word.article?`<br><small>Article: ${word.article}</small>`:""}</div>${closeEnoughBtn(type)}`:""}
-      <button id="next-btn" class="check-btn" style="background:${btnColor}" onclick="submitReview()">${feedback?nextLabel:"Check →"}</button>
-    </div>
-    <div class="stats-bar">
-      <span>✓ ${sessionCorrect}</span>
-      <span>✗ ${sessionTotal-sessionCorrect}</span>
-      <span>${sessionTotal>0?Math.round(sessionCorrect/sessionTotal*100):0}%</span>
-    </div>
-    ${infoBtnHTML(word.id)}
-  </div>`;
-  if(!feedback){
-    const inp=document.getElementById("answer-input");
-    inp.focus();
-    inp.addEventListener("input",e=>input=e.target.value);
-    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); submitReview(); }});
-    if(infoPanelOpen) closeInfoPanel();
-  } else {
-    setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
-  }
-}
 
 // ── SETTINGS PAGE ─────────────────────────────────────────────────────────
-function renderSettings(app){
-  app.innerHTML=`${navHTML("settings")}
-    <h2>Settings</h2><p class="sub">Customize your study experience</p>
-
-    <div class="card">
-      <div class="card-label">Daily lesson limit</div>
-      <div style="display:flex;align-items:center;gap:12px">
-        <input type="range" min="5" max="50" step="5" value="${settings.lessonsPerDay}"
-          style="flex:1;accent-color:#8a5cf6"
-          oninput="this.nextElementSibling.textContent=this.value;settings.lessonsPerDay=parseInt(this.value);saveSettings()"/>
-        <span style="font-size:20px;font-weight:500;min-width:36px;text-align:right">${settings.lessonsPerDay}</span>
-      </div>
-      <p style="font-size:12px;color:#555;margin-top:8px">Words introduced per day. Lower = less overwhelm, higher = faster progress.</p>
-    </div>
-
-    <div class="card">
-      <div class="card-label">Review order</div>
-      ${[["shuffle","🔀 Shuffled (recommended)"],["level","📶 By level (lowest first)"],["stage","⬆️ By SRS stage (lowest first)"]].map(([val,label])=>`
-        <label style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;border-bottom:0.5px solid #2a2a3a">
-          <input type="radio" name="reviewOrder" value="${val}" ${settings.reviewOrder===val?"checked":""} accent-color="#8a5cf6"
-            onchange="settings.reviewOrder='${val}';saveSettings()"/>
-          <span style="font-size:14px">${label}</span>
-        </label>`).join("")}
-    </div>
-
-    <div class="card">
-      <div class="card-label">Appearance</div>
-      <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:4px 0">
-        <span style="font-size:14px">Light mode</span>
-        <input type="checkbox" ${settings.lightMode?"checked":""} style="width:18px;height:18px;accent-color:#8a5cf6"
-          onchange="settings.lightMode=this.checked;saveSettings();render()"/>
-      </label>
-    </div>
-
-    <div class="card">
-      <div class="card-label">Audio</div>
-      <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:4px 0;border-bottom:1px solid var(--border)">
-        <div>
-          <div style="font-size:14px">Auto-play pronunciation</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">Plays Dutch word automatically on lesson cards</div>
-        </div>
-        <input type="checkbox" ${settings.autoPlay?"checked":""} style="width:18px;height:18px;accent-color:#8a5cf6;flex-shrink:0;margin-left:12px"
-          onchange="settings.autoPlay=this.checked;saveSettings()"/>
-      </label>
-      <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:8px 0 4px">
-        <div>
-          <div style="font-size:14px">Slow audio</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">Speaks at 60% speed — good for learning pronunciation</div>
-        </div>
-        <input type="checkbox" ${settings.slowAudio?"checked":""} style="width:18px;height:18px;accent-color:#8a5cf6;flex-shrink:0;margin-left:12px"
-          onchange="settings.slowAudio=this.checked;saveSettings()"/>
-      </label>
-    </div>
-
-    <div class="card">
-      <div class="card-label">Backup &amp; restore</div>
-      <button class="btn-secondary" style="margin-top:0" onclick="exportProgress()">⬇ Download backup</button>
-      <label style="display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--surface2);color:var(--text);width:100%;margin-top:10px;border:1px solid var(--border2);padding:11px;border-radius:10px;font-size:14px;font-weight:500">
-        ⬆ Restore from backup
-        <input type="file" accept="application/json,.json" style="display:none" onchange="if(this.files[0])importProgress(this.files[0])"/>
-      </label>
-      <p style="font-size:12px;color:#555;margin-top:8px">Download saves everything — progress, SRS stages, streak, stats, synonyms, settings — to a file. It's the only way back if your browser data clears, so keep it somewhere safe and re-download now and then.</p>
-    </div>
-
-    <div class="card">
-      <div class="card-label">Progress</div>
-      <button class="btn-secondary" style="background:#1a1a2e;color:#f87171;border-color:#7f1d1d;margin-top:0"
-        onclick="if(confirm('Reset ALL progress? This cannot be undone.')){localStorage.clear();progress={};currentLevel=1;initProgress();screen='dashboard';render()}">
-        Reset all progress
-      </button>
-    </div>`;
-}
 
 // ── CLOSE ENOUGH (meaning only) ───────────────────────────────────────────
-function markCloseEnough(){
-  // treat as correct for session score but don't advance SRS stage
-  feedback={correct:true,answer:feedback.answer,closeEnough:true};
-  sessionCorrect++;
-  render();
-  setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
-}
 
-function closeEnoughBtn(type){
-  // only show on meaning (English) answers, not Dutch input
-  if(!feedback||feedback.correct||type!=="meaning") return "";
-  return `<button onclick="markCloseEnough()" style="width:100%;margin-top:8px;background:#78350f44;color:#fbbf24;border:0.5px solid #78350f;border-radius:8px;padding:10px;font-size:14px">
-    Close enough — I had a typo
-  </button>`;
-}
 
 
 // ── INFO PANEL ─────────────────────────────────────────────────────────────
@@ -1424,269 +966,646 @@ function fetchWordInfo(word){
 }
 
 
+
+
+
+// ── LESSON PICKER ──────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+// ── SRS GUIDE PAGE ─────────────────────────────────────────────────────────
+
+// ── ICONS ──────────────────────────────────────────────────────────────────
+const ICON = {
+  arrow:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  back:'<svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  speaker:'<svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  flame:'<svg class="i" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3-1.6-5.3-3.5-7-.4 2-1.5 3.3-3 3.8C13 8.5 12 5 9 2.5 9.3 6 5 9 5 15c0 4.2 3 7 7 7z"/></svg>',
+  target:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+  clock:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  burn:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>',
+  search:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  lock:'<svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  list:'<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  eye:'<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  trophy:'<svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+  bolt:'<svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  layers:'<svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+};
+const tint=(hex,a="1f")=>hex+a;
+
+// ── THEME ──────────────────────────────────────────────────────────────────
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", settings.darkMode?"dark":"light");
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute("content", settings.darkMode?"#16171c":"#ffffff");
+}
+
+function speakBtn(text, lang="nl-NL", size="15px", plain=false){
+  return `<button class="speak${plain?" plain":""}" onclick="event.stopPropagation();speak('${text.replace(/'/g,"\\'")}','${lang}')" title="Play audio">${ICON.speaker}</button>`;
+}
+
+// ── HEADER ─────────────────────────────────────────────────────────────────
+function navHTML(active){
+  const link=(id,label)=>`<button class="${active===id?"active":""}" onclick="screen='${id}';selectedWord=null;render();window.scrollTo(0,0)">${label}</button>`;
+  return `<header class="topbar"><div class="topbar-inner">
+    <div class="brand" onclick="screen='dashboard';selectedWord=null;render()">
+      <div class="brand-mark">
+        <div class="nl"><span style="background:#AE1C28"></span><span style="background:#fff"></span><span style="background:#21468B"></span></div>
+        <div class="be"><span style="background:#000"></span><span style="background:#FAE042"></span><span style="background:#EF3340"></span></div>
+      </div>
+      <div class="brand-name">Woordenschat<small>Dutch vocabulary SRS</small></div>
+    </div>
+    <nav class="links">
+      ${link("dashboard","Dashboard")}${link("browse","Browse")}${link("srs","SRS Guide")}${link("settings","Settings")}
+    </nav>
+    <div class="level-chip">Level <b>${currentLevel}</b></div>
+  </div></header>`;
+}
+
+// ── ROUTER ─────────────────────────────────────────────────────────────────
+function render(){
+  const app=document.getElementById("app");
+
+  if(showLevelUp){
+    app.innerHTML=`${navHTML("")}<div class="page"><div class="card done">
+      <div class="card-label" style="margin-bottom:0">Level up</div>
+      <div class="levelup-num">${currentLevel}</div>
+      <p class="muted" style="margin-bottom:26px">Level ${currentLevel} is unlocked. New lessons are waiting.</p>
+      <button class="btn btn-primary btn-block" onclick="showLevelUp=false;screen='dashboard';render()">Continue ${ICON.arrow}</button>
+    </div></div>`; return;
+  }
+
+  if(sessionDone){
+    const pct=sessionTotal>0?Math.round(sessionCorrect/sessionTotal*100):0;
+    app.innerHTML=`${navHTML("")}<div class="page"><div class="card done">
+      <div class="badge">${ICON.check}</div>
+      <h2>${screen==="lesson"?"Lessons complete":"Reviews complete"}</h2>
+      <div class="score">${pct}%</div>
+      <p class="muted" style="margin-bottom:26px">${sessionCorrect} of ${sessionTotal} answers correct</p>
+      <button class="btn btn-primary btn-block" onclick="screen='dashboard';sessionDone=false;render()">Back to dashboard</button>
+    </div></div>`; return;
+  }
+
+  if(screen==="dashboard") renderDashboard(app);
+  else if(screen==="browse") renderBrowse(app);
+  else if(screen==="lesson") renderLesson(app);
+  else if(screen==="review") renderReview(app);
+  else if(screen==="settings") renderSettings(app);
+  else if(screen==="srs") renderSRS(app);
+  else if(screen==="picker") renderPicker(app);
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+function renderDashboard(app){
+  const due=dueReviews().length, lessons=availableLessons().length;
+  const sc=stageCounts(), burned=sc["Burned"]||0;
+  const pct=Math.round(levelProgress(currentLevel)*100);
+  const lvlWords=wordsForLevel(currentLevel);
+  const gurus=guruCount(currentLevel), total=lvlWords.length;
+  const needed=Math.ceil(total*GURU_THRESHOLD);
+  const streak=getStreak();
+  const todayMs=parseInt(localStorage.getItem("dutch-time-date")===new Date().toDateString()?localStorage.getItem("dutch-time-today")||"0":"0");
+
+  let totalC=0,totalT=0;
+  VOCAB.forEach(w=>{ const d=JSON.parse(localStorage.getItem(`dutch-acc-${w.id}`)||'{"c":0,"t":0}'); totalC+=d.c; totalT+=d.t; });
+  const overallAcc=totalT>0?Math.round(totalC/totalT*100):null;
+
+  const upcoming=getUpcomingReviews();
+  const forecast=getDailyForecast();
+  const next24=upcoming.reduce((a,b)=>a+b,0);
+  const maxBar=Math.max(...upcoming,1);
+  const maxDay=Math.max(...forecast.map(x=>x.count),1);
+
+  const forecastRows=forecast.map(d=>{
+    const w=d.count>0?Math.max(Math.round(d.count/maxDay*100),6):0;
+    return `<div class="frow"><span class="day">${d.label}</span><div class="bar"><i style="width:${w}%"></i></div><span class="add">${d.count>0?"+"+d.count:"—"}</span><span class="tot">${d.total}</span></div>`;
+  }).join("");
+
+  const hourCols=upcoming.map((count,i)=>{
+    const h=new Date(Date.now()+(i+1)*HOUR_MS).getHours();
+    const lbl=h===0?"12a":h===12?"12p":h>12?`${h-12}p`:`${h}a`;
+    const show=i===0||h%3===0;
+    const height=count>0?Math.max(Math.round(count/maxBar*88),8):3;
+    return `<div class="col" title="${count} at ${lbl}"><span class="cnt">${count||""}</span><div class="b${count?"":" zero"}" style="height:${height}px"></div><span class="h">${show?lbl:""}</span></div>`;
+  }).join("");
+
+  const groups=[["Apprentice","#e85d9b"],["Guru","#8a5cf6"],["Master","#2563eb"],["Enlightened","#0ea5e9"],["Burned","#16a34a"]];
+  const spread=groups.map(([g,c])=>{
+    const n=Object.entries(sc).filter(([k])=>k.startsWith(g)).reduce((a,[,v])=>a+v,0);
+    return `<div class="spread-item" style="background:${c}"><div class="n">${n}</div><div class="l">${g}</div></div>`;
+  }).join("");
+
+  const learnedN=VOCAB.filter(w=>progress[w.id]?.lessonDone).length||1;
+  const stackBar=`<div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:18px;background:var(--sunken)">${groups.map(([g,c])=>{const n=Object.entries(sc).filter(([k])=>k.startsWith(g)).reduce((a,[,v])=>a+v,0);return n?`<i style="width:${n/learnedN*100}%;background:${c}"></i>`:"";}).join("")}</div>
+    <div class="muted" style="font-size:12.5px;font-weight:600;margin-top:10px">${VOCAB.length-VOCAB.filter(w=>progress[w.id]?.lessonDone).length} words still to learn in your deck</div>`;
+  const chips=lvlWords.map(w=>{
+    const p=progress[w.id];
+    if(!p?.lessonDone) return `<span class="chip" style="background:var(--sunken);color:var(--faint)" onclick="openWord(${w.id})">${w.dutch}</span>`;
+    const c=STAGE_COLORS[SRS_STAGES[p.stage]]||"#888";
+    return p.stage>=4
+      ? `<span class="chip" style="background:${c};color:#fff" onclick="openWord(${w.id})">${w.dutch}</span>`
+      : `<span class="chip" style="background:${tint(c)};color:${c};border-color:${tint(c,"40")}" onclick="openWord(${w.id})">${w.dutch}</span>`;
+  }).join("");
+
+  const markPos=Math.round(GURU_THRESHOLD*100);
+
+  app.innerHTML=`${navHTML("dashboard")}<div class="page">
+    <div class="grid g3">
+      <div class="hero lessons${lessons?"":" off"}" style="--c:#f2470f">
+        <div class="ghost">${lessons}</div>
+        <div class="hero-label">Today's</div>
+        <div class="hero-title">Lessons <span class="hero-count">${lessons}</span></div>
+        <div class="hero-text">${lessons?`${lessons} new word${lessons>1?"s are":" is"} ready to learn.`:"You've done today's lessons. Come back tomorrow, or pick extra words."}</div>
+        <div class="hero-actions">
+          <button class="btn-hero" onclick="startLessons()" ${lessons?"":"disabled"}>Start lessons ${ICON.arrow}</button>
+          <button class="link-hero" onclick="openLessonPicker()">${ICON.list} Pick words</button>
+        </div>
+      </div>
+
+      <div class="hero reviews${due?"":" off"}" style="--c:#2147c7">
+        <div class="ghost">${due}</div>
+        <div class="hero-label">Ready now</div>
+        <div class="hero-title">Reviews <span class="hero-count">${due}</span></div>
+        <div class="hero-text">${due?"Clear your reviews to push words toward Guru and unlock the next level.":"Nothing due right now. Nice work."}</div>
+        <div class="hero-actions">
+          <button class="btn-hero" onclick="startReviews()" ${due?"":"disabled"}>Start reviews ${ICON.arrow}</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="forecast-top">
+          <div class="card-label" style="margin-bottom:0">Next 24 hours</div>
+          <div class="forecast-big">+${next24} items</div>
+        </div>
+        <div style="padding:10px 0 12px">${forecastRows}</div>
+      </div>
+    </div>
+
+    <div class="grid g-wide" style="margin-top:18px">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-label" style="margin-bottom:6px">Level progress</div>
+            <div class="lvl-big"><b>Level ${currentLevel}</b><span class="muted" style="font-weight:600">of ${MAX_LEVEL}</span></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:22px;font-weight:800;letter-spacing:-.03em">${gurus}<span class="muted" style="font-size:15px;font-weight:600"> / ${needed}</span></div>
+            <div class="muted" style="font-size:12.5px;font-weight:600">Guru to level up</div>
+          </div>
+        </div>
+        <div class="progress"><i style="width:${Math.min(pct,100)}%"></i><span class="mark" style="left:${markPos}%"></span></div>
+        <div class="chips">${chips}</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Your stats</div>
+        <div class="grid g2 keep2" style="gap:12px">
+          <div class="stat"><div class="k" style="color:#e8590c">${ICON.flame} Streak</div><div class="v">${streak}<small> day${streak===1?"":"s"}</small></div></div>
+          <div class="stat"><div class="k" style="color:#d6336c">${ICON.target} Accuracy</div><div class="v">${overallAcc!==null?overallAcc+"%":"—"}</div></div>
+          <div class="stat"><div class="k" style="color:#0c8599">${ICON.clock} Today</div><div class="v" style="font-size:${todayMs>0?"22px":"28px"}">${todayMs>0?formatTime(todayMs):"—"}</div></div>
+          <div class="stat"><div class="k" style="color:#2b8a3e">${ICON.burn} Burned</div><div class="v">${burned}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <div class="card-head" style="margin-bottom:14px"><div class="card-title">Item spread</div><span class="muted" style="font-size:13px;font-weight:600">${VOCAB.filter(w=>progress[w.id]?.lessonDone).length} words learned</span></div>
+        <div class="spread">${spread}</div>
+        ${stackBar}
+      </div>
+      <div class="card">
+        <div class="card-head" style="margin-bottom:10px"><div class="card-title">Hour by hour</div><span class="muted" style="font-size:13px;font-weight:600">next 24h</span></div>
+        <div class="hours">${hourCols}</div>
+      </div>
+    </div>
+    ${selectedWord?renderModal():""}
+  </div>`;
+}
+
+// ── BROWSE ─────────────────────────────────────────────────────────────────
+function browseCardHTML(w, showLvl){
+  const lvl=Math.ceil(w.id/WORDS_PER_LEVEL);
+  const unlocked=lvl<=currentLevel;
+  if(!unlocked) return `<div class="browse-card locked">${showLvl?`<div class="lv">LVL ${lvl}</div>`:""}<div class="dutch">${w.dutch}</div><div class="english">locked</div></div>`;
+  const p=progress[w.id];
+  let style, col;
+  if(!p?.lessonDone){ style="background:var(--surface);border-color:var(--line)"; col="var(--text)"; }
+  else { const c=STAGE_COLORS[SRS_STAGES[p.stage]]||"#888"; style=`background:${tint(c,"14")};border-color:${tint(c,"38")}`; col=c; }
+  return `<div class="browse-card" style="${style}" onclick="openWord(${w.id})">${showLvl?`<div class="lv">LVL ${lvl}</div>`:""}<div class="dutch" style="color:${col}">${w.dutch}</div><div class="english">${w.english}</div></div>`;
+}
+
+function renderBrowse(app){
+  const q=browseSearch.trim().toLowerCase();
+  const maxLevel=Math.ceil(VOCAB.length/WORDS_PER_LEVEL);
+  const searchBox=`<div class="search">${ICON.search}
+      <input id="browse-search" type="text" value="${browseSearch.replace(/"/g,'&quot;')}" placeholder="Search Dutch or English…"
+        oninput="browseSearch=this.value;renderBrowse(document.getElementById('app'))"/></div>`;
+
+  let body="";
+  if(q){
+    const results=VOCAB.filter(w=>w.dutch.toLowerCase().includes(q)||w.english.toLowerCase().includes(q));
+    body=`<p class="muted" style="font-size:14px;margin:18px 0 14px;font-weight:600">${results.length} result${results.length!==1?"s":""} for “<span style="color:var(--text)">${q}</span>”</p>
+      ${results.length?`<div class="browse-grid">${results.map(w=>browseCardHTML(w,true)).join("")}</div>`:`<div class="card" style="text-align:center;color:var(--muted)">No words found</div>`}`;
+  } else {
+    const typeCounts={noun:0,verb:0,adjective:0,adverb:0,other:0};
+    VOCAB.forEach(w=>{ if(progress[w.id]?.lessonDone) typeCounts[detectType(w)]++; });
+    body=`<div class="type-summary">${Object.entries(typeCounts).map(([t,c])=>`<div><i style="background:${TYPE_COLORS[t]}"></i>${TYPE_LABELS[t]} <span class="muted">${c}</span></div>`).join("")}</div>`;
+    for(let lvl=1;lvl<=maxLevel;lvl++){
+      const words=wordsForLevel(lvl), unlocked=lvl<=currentLevel;
+      const guruPct=Math.round(levelProgress(lvl)*100);
+      const groups={noun:[],verb:[],adjective:[],adverb:[],other:[]};
+      words.forEach(w=>groups[detectType(w)].push(w));
+      let gh="";
+      if(unlocked){
+        for(const [type,ws] of Object.entries(groups)){
+          if(!ws.length) continue;
+          const c=TYPE_COLORS[type];
+          gh+=`<div class="type-row"><span class="tag" style="background:${tint(c,"18")};color:${c}">${TYPE_LABELS[type]}</span><span class="muted" style="font-size:12.5px;font-weight:600">${ws.length}</span></div>
+            <div class="browse-grid">${ws.map(w=>browseCardHTML(w,false)).join("")}</div>`;
+        }
+      }
+      body+=`<section class="lvl-section">
+        <div class="lvl-head">
+          <span class="lvl-badge${unlocked?"":" locked"}">Level ${lvl}</span>
+          <span class="lvl-meta">${words.length} words</span>
+          <span class="lvl-state">${unlocked?(lvl===currentLevel?`${guruPct}% Guru`:`${ICON.check} Complete`):`${ICON.lock} Locked`}</span>
+        </div>
+        ${unlocked?gh:`<div class="browse-grid">${words.slice(0,16).map(w=>browseCardHTML(w,false)).join("")}</div>`}
+      </section>`;
+    }
+  }
+
+  app.innerHTML=`${navHTML("browse")}<div class="page">
+    <div class="page-head"><div><h1>Browse</h1><p class="sub">Every word, grouped by level and type. Click one for details.</p></div></div>
+    ${searchBox}
+    ${body}
+    ${selectedWord?renderModal():""}
+  </div>`;
+
+  if(q){ const inp=document.getElementById("browse-search"); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); } }
+}
+
+function openWord(id){ selectedWord=VOCAB.find(w=>w.id===id); render(); }
+function closeModal(){ selectedWord=null; render(); }
+
+// ── WORD MODAL ─────────────────────────────────────────────────────────────
+function renderModal(){
+  const w=selectedWord, p=progress[w.id];
+  const stage=p?.lessonDone?SRS_STAGES[p.stage]:"Not started";
+  const color=p?.lessonDone?(STAGE_COLORS[stage]||"#888"):"#55575f";
+  const next=p?.lessonDone&&p.nextReview>Date.now()?new Date(p.nextReview).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):p?.lessonDone?"Due now":"—";
+  const acc=getAccuracy(w.id);
+  const type=detectType(w), typeColor=TYPE_COLORS[type];
+  const syns=getSynonyms(w.id);
+  const synHTML=syns.map(s=>`<span class="syn">${s}<button onclick="removeSynonym(${w.id},'${s.replace(/'/g,"\\'")}');selectedWord=VOCAB.find(x=>x.id===${w.id});render()">×</button></span>`).join("");
+  if(!infoPanelCache[w.id]) fetchWordInfo(w);
+  const cached=infoPanelCache[w.id];
+  const lang=cached?.etymology||null;
+  const addSyn=`addSynonym(${w.id},document.getElementById('syn-input').value);document.getElementById('syn-input').value='';selectedWord=VOCAB.find(x=>x.id===${w.id});render()`;
+
+  return `<div class="modal-bg" onclick="closeModal();closeInfoPanel()"><div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hero" style="background:linear-gradient(150deg,${color},${color}dd)">
+      <button class="icon-btn" style="position:absolute;top:10px;right:10px;color:#fff" onclick="closeModal();closeInfoPanel()">${ICON.x}</button>
+      <div style="display:flex;justify-content:center;gap:6px;margin-bottom:14px">
+        <span class="tag" style="background:rgba(255,255,255,.2)">${TYPE_LABELS[type]}</span>
+        ${lang?`<span class="tag" style="background:rgba(255,255,255,.2)">${lang}</span>`:""}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px"><div class="modal-word">${w.dutch}</div>${speakBtn(w.dutch)}</div>
+      ${w.article?`<div class="modal-article">${w.article} ${w.dutch}</div>`:""}
+      <div class="modal-english">${w.english}</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row"><span>SRS stage</span><span style="color:${color}">${stage}</span></div>
+      <div class="modal-row"><span>Next review</span><span>${next}</span></div>
+      <div class="modal-row"><span>Accuracy</span><span>${acc!==null?acc+"%":"—"}</span></div>
+      <div class="modal-row"><span>Article</span><span>${w.article||"—"}</span></div>
+      ${cached?.meaning?`<div class="modal-sec"><div class="card-label">Meaning</div><div class="txt">${cached.meaning}</div></div>`:""}
+      ${cached?.context?`<div class="modal-sec"><div class="card-label">Example</div><div class="txt">${cached.context}</div></div>`:""}
+      <div class="modal-sec">
+        <div class="card-label">My synonyms</div>
+        <div style="margin-bottom:8px">${synHTML||'<span class="muted" style="font-size:13px">None added yet</span>'}</div>
+        <div style="display:flex;gap:8px">
+          <input id="syn-input" class="field" type="text" placeholder="Add an accepted answer…" onkeydown="if(event.key==='Enter'){${addSyn}}"/>
+          <button class="btn btn-primary" style="padding:10px 16px" onclick="${addSyn}">Add</button>
+        </div>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+// ── SESSION SHARED ─────────────────────────────────────────────────────────
+function feedbackHTML(type, word){
+  if(!feedback) return "";
+  const msg=feedback.correct
+    ? (feedback.closeEnough?"Close enough — counted as correct":"Correct")
+    : feedback.crossMatch
+      ? `That's the meaning of <b>${feedback.crossMatch.dutch}</b>. Correct answer: <b>${feedback.answer}</b>`
+      : `Correct answer: <b>${feedback.answer}</b>`;
+  const art=!feedback.correct&&type==="dutch"&&word?.article?`<small>Article: ${word.article} ${word.dutch}</small>`:"";
+  return `<div class="feedback ${feedback.correct?"correct":"wrong"}">${msg}${art}</div>${closeEnoughBtn(type)}`;
+}
+function sessionTop(idx, total, extra=""){
+  return `<div class="session-top">
+      <button class="btn-back" onclick="closeInfoPanel();screen='dashboard';render()">${ICON.back} Exit</button>
+      <span class="count">${idx+1} / ${total}</span>
+      <div class="tally">${extra}</div>
+    </div>
+    <div class="session-bar"><i style="width:${Math.round(idx/total*100)}%"></i></div>`;
+}
+function btnClass(){ return feedback?(feedback.correct?"ok":"no"):"go"; }
+function keysHint(cont){ return `<div class="hint-keys"><kbd>Enter</kbd> ${cont||feedback?"to continue":"to check"}</div>`; }
+
+// ── LESSON ─────────────────────────────────────────────────────────────────
+function renderLesson(app){
+  const word=lessonQueue[lessonIdx];
+  if(lessonPhase==="learn"){
+    if(settings.autoPlay) setTimeout(()=>speak(word.dutch),200);
+    if(!infoPanelCache[word.id]) fetchWordInfo(word);
+    const cached=infoPanelCache[word.id];
+    const lang=cached?.etymology||null;
+    const type=detectType(word);
+
+    app.innerHTML=`<div class="session">
+      ${sessionTop(lessonIdx, lessonQueue.length, `<span>New word</span>`)}
+      <div class="prompt learn" style="border-radius:22px">
+        <span class="stage">${TYPE_LABELS[type]}${lang?" · "+lang:""}</span>
+        <div class="row"><div class="word">${word.dutch}</div>${speakBtn(word.dutch)}</div>
+        ${word.article?`<div class="sub2">${word.article} ${word.dutch}</div>`:""}
+        <div class="learn-meaning">${word.english}</div>
+      </div>
+      <div class="grid g2" style="margin-top:16px;gap:14px">
+        <div class="card"><div class="card-label">Meaning</div><div class="info-content" style="font-size:14.5px">${cached?.meaning||'<span class="loading-dots muted">Loading</span>'}</div></div>
+        <div class="card"><div class="card-head" style="margin-bottom:8px"><div class="card-label" style="margin:0">Example</div>${cached?.context?speakBtn(cached.context.replace(/<[^>]+>/g,"").split("\n")[0]||word.dutch,"nl-NL","13px",true):""}</div><div class="info-content" style="font-size:14.5px">${cached?.context||'<span class="loading-dots muted">Loading</span>'}</div></div>
+      </div>
+      <button id="next-btn" class="check-btn go" onclick="advanceLesson()">Got it — quiz me ${ICON.arrow}</button>
+      ${keysHint(true)}
+    </div>`;
+    setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
+    return;
+  }
+  const isMeaning=lessonPhase==="quiz-meaning";
+  const type=isMeaning?"meaning":"dutch";
+  const prompt=isMeaning?word.dutch:word.english;
+  const nextLabel=lessonIdx+1<lessonQueue.length||isMeaning?"Next":"Finish lessons";
+  app.innerHTML=`<div class="session">
+    ${sessionTop(lessonIdx, lessonQueue.length, `<span>Quiz ${isMeaning?1:2} / 2</span>`)}
+    <div class="prompt ${isMeaning?"nl":"en"}">
+      <span class="stage">Lesson</span>
+      <span class="dir">${isMeaning?"Dutch → English":"English → Dutch"}</span>
+      <div class="row"><div class="word">${prompt}</div>${isMeaning?speakBtn(word.dutch):""}</div>
+    </div>
+    <div class="ask ${type}">${isMeaning?"English meaning":"Dutch word"}</div>
+    <div class="answer-wrap">
+      <input id="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="${feedback?(feedback.correct?"correct":"wrong"):""}" value="${input.replace(/"/g,'&quot;')}" placeholder="${isMeaning?"Type the English meaning":"Type the Dutch word"}" ${feedback?"disabled":""}/>
+      ${feedbackHTML(type, word)}
+      <button id="next-btn" class="check-btn ${btnClass()}" onclick="submitLesson()">${feedback?nextLabel:"Check"} ${ICON.arrow}</button>
+      ${infoBtnHTML(word.id)}
+      ${keysHint()}
+    </div>
+  </div>`;
+  if(!feedback){
+    const inp=document.getElementById("answer-input");
+    inp.focus();
+    inp.addEventListener("input",e=>input=e.target.value);
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); submitLesson(); }});
+    if(infoPanelOpen) closeInfoPanel();
+  } else {
+    setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
+  }
+}
+
+// ── REVIEW ─────────────────────────────────────────────────────────────────
+function renderReview(app){
+  const{word,type,retry}=reviewQueue[reviewIdx];
+  const isMeaning=type==="meaning";
+  const prompt=isMeaning?word.dutch:word.english;
+  const stageName=SRS_STAGES[progress[word.id].stage];
+  const nextLabel=reviewIdx+1<reviewQueue.length?"Next":"Finish reviews";
+  const pct=sessionTotal>0?Math.round(sessionCorrect/sessionTotal*100):0;
+  app.innerHTML=`<div class="session">
+    ${sessionTop(reviewIdx, reviewQueue.length, `<span class="ok">${ICON.check.replace('class="i"','class="i" style="width:13px;height:13px"')} ${sessionCorrect}</span><span class="no">${ICON.x.replace('class="i"','class="i" style="width:13px;height:13px"')} ${sessionTotal-sessionCorrect}</span><span>${pct}%</span>`)}
+    <div class="prompt ${isMeaning?"nl":"en"}">
+      <span class="stage">${retry?"Retry":stageName}</span>
+      <span class="dir">${isMeaning?"Dutch → English":"English → Dutch"}</span>
+      <div class="row"><div class="word">${prompt}</div>${isMeaning?speakBtn(word.dutch):""}</div>
+    </div>
+    <div class="ask ${type}">${isMeaning?"English meaning":"Dutch word"}</div>
+    <div class="answer-wrap">
+      <input id="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="${feedback?(feedback.correct?"correct":"wrong"):""}" value="${input.replace(/"/g,'&quot;')}" placeholder="${isMeaning?"Type the English meaning":"Type the Dutch word"}" ${feedback?"disabled":""}/>
+      ${feedbackHTML(type, word)}
+      <button id="next-btn" class="check-btn ${btnClass()}" onclick="submitReview()">${feedback?nextLabel:"Check"} ${ICON.arrow}</button>
+      ${infoBtnHTML(word.id)}
+      ${keysHint()}
+    </div>
+  </div>`;
+  if(!feedback){
+    const inp=document.getElementById("answer-input");
+    inp.focus();
+    inp.addEventListener("input",e=>input=e.target.value);
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); submitReview(); }});
+    if(infoPanelOpen) closeInfoPanel();
+  } else {
+    setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
+  }
+}
+
+// ── SETTINGS ───────────────────────────────────────────────────────────────
+function toggleRow(title, desc, key, after=""){
+  return `<label class="setting">
+    <div><div class="t">${title}</div>${desc?`<div class="d">${desc}</div>`:""}</div>
+    <span class="switch"><input type="checkbox" ${settings[key]?"checked":""} onchange="settings.${key}=this.checked;saveSettings();${after}"/><span></span></span>
+  </label>`;
+}
+function renderSettings(app){
+  const orders=[["shuffle","Shuffled"],["level","By level"],["stage","By SRS stage"]];
+  app.innerHTML=`${navHTML("settings")}<div class="page" style="max-width:760px">
+    <div class="page-head"><div><h1>Settings</h1><p class="sub">Tune how you study.</p></div></div>
+
+    <div class="card">
+      <div class="card-label">Daily lessons</div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <input type="range" min="5" max="50" step="5" value="${settings.lessonsPerDay}" style="flex:1"
+          oninput="this.nextElementSibling.textContent=this.value;settings.lessonsPerDay=parseInt(this.value);saveSettings()"/>
+        <span class="range-val">${settings.lessonsPerDay}</span>
+      </div>
+      <p class="muted" style="font-size:13px;margin-top:8px">New words per day. Lower means fewer reviews later, higher means faster progress.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Review order</div>
+      <div class="seg">${orders.map(([v,l])=>`<button class="${settings.reviewOrder===v?"on":""}" onclick="settings.reviewOrder='${v}';saveSettings();render()">${l}</button>`).join("")}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Appearance &amp; audio</div>
+      ${toggleRow("Dark mode","Easier on the eyes at night","darkMode","render()")}
+      ${toggleRow("Auto-play pronunciation","Plays the Dutch word on lesson cards","autoPlay")}
+      ${toggleRow("Slow audio","Speaks at 60% speed","slowAudio")}
+    </div>
+
+    <div class="card">
+      <div class="card-label">Backup &amp; restore</div>
+      <div class="grid g2" style="gap:10px">
+        <button class="btn btn-primary" onclick="exportProgress()">Download backup</button>
+        <label class="btn btn-ghost" style="cursor:pointer">Restore from file
+          <input type="file" accept="application/json,.json" style="display:none" onchange="if(this.files[0])importProgress(this.files[0])"/>
+        </label>
+      </div>
+      <p class="muted" style="font-size:13px;margin-top:10px">Saves progress, SRS stages, streak, stats, synonyms and settings to a file. It's your only way back if browser data gets cleared, so download one every so often.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Danger zone</div>
+      <button class="btn btn-danger btn-block"
+        onclick="if(confirm('Reset ALL progress? This cannot be undone.')){localStorage.clear();progress={};currentLevel=1;initProgress();screen='dashboard';render()}">Reset all progress</button>
+    </div>
+  </div>`;
+}
+
+// ── CLOSE ENOUGH (meaning only) ───────────────────────────────────────────
+function markCloseEnough(){
+  feedback={correct:true,answer:feedback.answer,closeEnough:true};
+  sessionCorrect++;
+  render();
+  setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
+}
+function closeEnoughBtn(type){
+  if(!feedback||feedback.correct||type!=="meaning") return "";
+  return `<button class="close-enough" onclick="markCloseEnough()">Close enough — I had a typo</button>`;
+}
+
 function infoBtnHTML(wordId){
   if(!feedback) return "";
-  const open = infoPanelOpen && infoPanelWord?.id===wordId;
-  return '<button class="info-toggle-btn'+(open?' panel-open':'')+'" onclick="toggleInfoPanel(VOCAB.find(w=>w.id==='+wordId+'))">'+(open?'👁 Hide word info':'👁 View word info')+'</button>';
+  const open=infoPanelOpen&&infoPanelWord?.id===wordId;
+  return `<button class="info-toggle-btn${open?" panel-open":""}" onclick="toggleInfoPanel(VOCAB.find(w=>w.id===${wordId}))">${ICON.eye} ${open?"Hide word info":"Show word info"}</button>`;
 }
 
 function renderInfoPanel(){
   let el=document.getElementById("info-panel");
-  if(!el){
-    el=document.createElement("div");
-    el.id="info-panel";
-    el.className="info-panel";
-    document.body.appendChild(el);
-  }
-
+  if(!el){ el=document.createElement("div"); el.id="info-panel"; el.className="info-panel"; document.body.appendChild(el); }
   if(!infoPanelOpen){ el.classList.remove("open"); return; }
   el.classList.add("open");
-
-  const w=infoPanelWord;
-  const cached=infoPanelCache[w?.id];
+  const w=infoPanelWord, cached=infoPanelCache[w?.id];
   const stageC=w?stageColor(w):"#888";
-
   const tabBtn=(id,label)=>`<button class="info-panel-tab${infoPanelTab===id?" active":""}" onclick="infoPanelTab='${id}';renderInfoPanel()">${label}</button>`;
-
-  const langColors={"Germanic":"#2563eb","French":"#e85d9b","Latin":"#f59e0b","English":"#16a34a","Greek":"#8b5cf6","Arabic":"#06b6d4","Spanish":"#f97316","Dutch":"#2563eb","Other":"#6b7280"};
   const lang=cached?.etymology||"Germanic";
-  const langColor=langColors[lang]||"#6b7280";
-
   let body="";
-  if(!cached){
-    body=`<div class="info-content" style="color:var(--muted);padding:1rem 0">Loading…</div>`;
-  } else if(infoPanelTab==="meaning"){
-    body=`
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
-        <span style="font-size:26px;font-weight:800;color:${stageC};letter-spacing:-.02em">${w.dutch}</span>
-        ${w.article?`<span style="font-size:13px;color:var(--muted);font-weight:500">${w.article}</span>`:""}
-        <span style="background:${langColor}22;color:${langColor};font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;margin-left:auto">${lang}</span>
+  if(!cached) body=`<div class="info-content muted">Loading…</div>`;
+  else if(infoPanelTab==="meaning"){
+    body=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+        <span style="font-size:28px;font-weight:800;color:${stageC};letter-spacing:-.03em">${w.dutch}</span>
+        ${w.article?`<span class="muted" style="font-weight:700">${w.article}</span>`:""}
+        ${speakBtn(w.dutch,"nl-NL","13px",true)}
+        <span class="tag" style="background:var(--sunken);color:var(--muted);margin-left:auto">${lang}</span>
       </div>
       <div class="info-content">${cached.meaning}</div>`;
   } else {
-    body=`
-      <div style="margin-bottom:10px;font-size:13px;font-weight:600;color:var(--muted)">Example sentence</div>
-      <div class="info-content">${cached.context}</div>`;
+    body=`<div class="card-label">Example sentence</div><div class="info-content">${cached.context}</div>`;
   }
-
   const syns=w?getSynonyms(w.id):[];
-  const synLine=syns.length?`<div style="margin-top:12px;font-size:12px;color:var(--muted)">Your synonyms: ${syns.map(s=>`<span style="background:#ffffff0f;border-radius:4px;padding:1px 6px">${s}</span>`).join(" ")}</div>`:"";
-
-  el.innerHTML=`
-    <div class="info-panel-tabs">
-      ${tabBtn("meaning","✦ Meaning")}
-      ${tabBtn("context","💬 Context")}
-      <button class="info-panel-tab" onclick="closeInfoPanel()" style="flex:0;padding:13px 16px;font-size:18px;line-height:1">×</button>
+  const synLine=syns.length?`<div class="muted" style="margin-top:14px;font-size:13px;font-weight:600">Your synonyms: ${syns.map(s=>`<span class="syn" style="padding:3px 10px">${s}</span>`).join("")}</div>`:"";
+  el.innerHTML=`<div class="info-panel-tabs">
+      ${tabBtn("meaning","Meaning")}${tabBtn("context","Example")}
+      <button class="icon-btn" onclick="closeInfoPanel()" style="margin-left:auto;color:var(--muted)">${ICON.x}</button>
     </div>
-    <div class="info-panel-body">
-      ${body}
-      ${synLine}
-    </div>`;
+    <div class="info-panel-body">${body}${synLine}</div>`;
 }
-
 
 // ── LESSON PICKER ──────────────────────────────────────────────────────────
-let pickerSelected = new Set();
-let browseSearch = "";
-
-function openLessonPicker(){
-  pickerSelected = new Set();
-  screen = "picker";
-  render();
-}
-
-function togglePickerWord(id){
-  if(pickerSelected.has(id)) pickerSelected.delete(id);
-  else pickerSelected.add(id);
-  render();
-}
-
-function selectAllPicker(){
-  const unlearned = wordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone);
-  unlearned.forEach(w=>pickerSelected.add(w.id));
-  render();
-}
-
+let pickerSelected=new Set();
+let browseSearch="";
+function openLessonPicker(){ pickerSelected=new Set(); screen="picker"; render(); }
+function togglePickerWord(id){ if(pickerSelected.has(id)) pickerSelected.delete(id); else pickerSelected.add(id); render(); }
+function selectAllPicker(){ wordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone).forEach(w=>pickerSelected.add(w.id)); render(); }
 function startPickerLessons(){
   if(!pickerSelected.size) return;
-  const words = VOCAB.filter(w=>pickerSelected.has(w.id));
-  lessonQueue = words;
+  lessonQueue=VOCAB.filter(w=>pickerSelected.has(w.id));
   lessonIdx=0; lessonPhase="learn"; input=""; feedback=null;
   sessionCorrect=0; sessionTotal=0; sessionDone=false; showLevelUp=false;
   sessionStartTime=Date.now();
   screen="lesson"; render();
 }
-
 function renderPicker(app){
-  const unlearned = wordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone);
-  const learned   = wordsForLevel(currentLevel).filter(w=>progress[w.id]?.lessonDone);
-  const sel = pickerSelected.size;
-
-  const wordBtn = (w) => {
-    const isSel = pickerSelected.has(w.id);
-    return `<div class="picker-word${isSel?" selected":""}" onclick="togglePickerWord(${w.id})">${w.dutch}</div>`;
-  };
-
-  app.innerHTML=`${navHTML("dashboard")}
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-      <button class="btn-back" onclick="screen='dashboard';render()">← back</button>
-    </div>
-    <h2 style="margin-bottom:3px">Lesson Picker</h2>
-    <p class="sub">Select words to study, then start your custom batch.</p>
-
-    ${unlearned.length ? `
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <div class="card-label" style="margin-bottom:0">Level ${currentLevel} — Not yet learned (${unlearned.length})</div>
-        <button onclick="selectAllPicker()" style="background:none;border:none;color:var(--purple-bright);font-size:12px;font-weight:600;padding:0;cursor:pointer">Select all</button>
-      </div>
-      <div class="picker-grid">
-        ${unlearned.map(wordBtn).join("")}
-      </div>
-    </div>` : `<div class="card"><p style="color:var(--muted);font-size:14px">All words in this level have been learned!</p></div>`}
-
-    ${learned.length ? `
-    <div class="card">
-      <div class="card-label">Already learned (${learned.length})</div>
-      <div class="picker-grid">
-        ${learned.map(w=>`<div class="picker-word" style="opacity:.35;cursor:default">${w.dutch}</div>`).join("")}
-      </div>
-    </div>` : ""}
-
-    <div style="position:sticky;bottom:1rem;padding-top:.5rem">
-      <button class="btn-lesson" style="width:100%;${sel===0?"opacity:.35;cursor:not-allowed":""}"
-        onclick="startPickerLessons()" ${sel===0?"disabled":""}>
-        ${sel>0?`Start ${sel} word${sel>1?"s":""}`:"Select words above to start"}
-      </button>
-    </div>`;
+  const unlearned=wordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone);
+  const learned=wordsForLevel(currentLevel).filter(w=>progress[w.id]?.lessonDone);
+  const sel=pickerSelected.size;
+  const y=window.scrollY;
+  app.innerHTML=`${navHTML("dashboard")}<div class="page" style="max-width:860px">
+    <button class="btn-back" style="margin-left:-10px;margin-bottom:8px" onclick="screen='dashboard';render()">${ICON.back} Dashboard</button>
+    <div class="page-head"><div><h1>Lesson picker</h1><p class="sub">Choose exactly which words to learn next. This ignores the daily limit.</p></div></div>
+    ${unlearned.length?`<div class="card">
+      <div class="card-head"><div class="card-title">Level ${currentLevel} · not learned <span class="muted" style="font-weight:600">${unlearned.length}</span></div>
+        <button class="btn btn-ghost" style="padding:8px 14px;font-size:13px" onclick="selectAllPicker()">Select all</button></div>
+      <div class="picker-grid">${unlearned.map(w=>`<div class="picker-word${pickerSelected.has(w.id)?" selected":""}" onclick="togglePickerWord(${w.id})">${w.dutch}</div>`).join("")}</div>
+    </div>`:`<div class="card"><p class="muted">Every word in this level has been learned.</p></div>`}
+    ${learned.length?`<div class="card">
+      <div class="card-head"><div class="card-title">Already learned <span class="muted" style="font-weight:600">${learned.length}</span></div></div>
+      <div class="picker-grid">${learned.map(w=>`<div class="picker-word done">${w.dutch}</div>`).join("")}</div>
+    </div>`:""}
+    <div class="sticky-cta"><button class="btn btn-primary btn-block" style="padding:16px;font-size:15.5px" onclick="startPickerLessons()" ${sel?"":"disabled"}>${sel?`Start ${sel} lesson${sel>1?"s":""} ${ICON.arrow}`:"Select words to start"}</button></div>
+  </div>`;
+  window.scrollTo(0,y);
 }
 
-
-// ── SRS GUIDE PAGE ─────────────────────────────────────────────────────────
+// ── SRS GUIDE ──────────────────────────────────────────────────────────────
 function renderSRS(app){
   const stages=[
-    {name:"Apprentice 1",color:"#e85d9b",interval:"4h",cumulative:"4h",desc:"First encounter. Review in 4 hours.",icon:"🌱"},
-    {name:"Apprentice 2",color:"#e85d9b",interval:"8h",cumulative:"12h",desc:"Short-term recall building. Review in 8 hours.",icon:"🌱"},
-    {name:"Apprentice 3",color:"#e85d9b",interval:"1d",cumulative:"~2d",desc:"Day-span memory forming. Review in 1 day.",icon:"🌱"},
-    {name:"Apprentice 4",color:"#e85d9b",interval:"3d",cumulative:"~5d",desc:"Almost Guru! Review in 3 days.",icon:"🌱"},
-    {name:"Guru 1",color:"#8a5cf6",interval:"7d",cumulative:"~12d",desc:"Unlocks next level words. Review in 1 week.",icon:"⬆️"},
-    {name:"Guru 2",color:"#8a5cf6",interval:"14d",cumulative:"~26d",desc:"Two weeks between reviews.",icon:"⬆️"},
-    {name:"Master",color:"#2563eb",interval:"1mo",cumulative:"~2mo",desc:"Monthly review. Word is well known.",icon:"⭐"},
-    {name:"Enlightened",color:"#0ea5e9",interval:"3mo",cumulative:"~5mo",desc:"Quarterly review. Nearly burned!",icon:"✨"},
-    {name:"Burned",color:"#16a34a",interval:"∞",cumulative:"~6mo total",desc:"Permanently learned. No more reviews.",icon:"🔥"},
+    ["Apprentice 1","4 hours","4h","First encounter."],
+    ["Apprentice 2","8 hours","12h","Short-term recall building."],
+    ["Apprentice 3","1 day","~2d","Day-span memory forming."],
+    ["Apprentice 4","3 days","~5d","Almost Guru."],
+    ["Guru 1","1 week","~12d","Counts toward unlocking the next level."],
+    ["Guru 2","2 weeks","~26d","Two weeks between reviews."],
+    ["Master","1 month","~2mo","You know this word well."],
+    ["Enlightened","3 months","~5mo","Nearly burned."],
+    ["Burned","—","~6mo","Permanently learned. No more reviews."],
   ];
-
   const sc=stageCounts();
-
-  const stageRows=stages.map((s,i)=>{
-    const count=sc[s.name]||0;
-    const isLast=i===stages.length-1;
-    return `
-    <div style="display:flex;align-items:stretch;gap:0;margin-bottom:0">
-      <!-- Left: icon + line -->
-      <div style="display:flex;flex-direction:column;align-items:center;width:40px;flex-shrink:0">
-        <div style="width:36px;height:36px;border-radius:50%;background:${s.color}22;border:2px solid ${s.color};display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;z-index:1">${s.icon}</div>
-        ${!isLast?`<div style="width:2px;flex:1;background:linear-gradient(${s.color},${stages[i+1].color});min-height:32px;opacity:.3"></div>`:""}
-      </div>
-      <!-- Right: content -->
-      <div style="flex:1;padding:0 0 28px 16px">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
-          <span style="font-size:15px;font-weight:700;color:${s.color}">${s.name}</span>
-          <span style="background:${s.color}18;color:${s.color};font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px">+${s.interval}</span>
-          <span style="font-size:11px;color:var(--muted);margin-left:auto">${s.cumulative} from start</span>
+  const maxC=Math.max(...Object.values(sc),1);
+  const rows=stages.map(([name,int,cum,desc],i)=>{
+    const c=STAGE_COLORS[name], n=sc[name]||0, last=i===stages.length-1;
+    return `<div class="timeline-row">
+      <div class="timeline-rail"><div class="dot" style="background:${c}"></div>${last?"":`<div class="line"></div>`}</div>
+      <div class="timeline-body">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-size:15.5px;font-weight:800;color:${c}">${name}</span>
+          ${int!=="—"?`<span class="tag" style="background:${tint(c,"18")};color:${c}">next in ${int}</span>`:""}
+          <span class="muted" style="font-size:12.5px;font-weight:600;margin-left:auto">${cum} from start</span>
         </div>
-        <div style="font-size:13px;color:#9ca3af;margin-bottom:6px">${s.desc}</div>
-        ${count>0?`<div style="display:flex;align-items:center;gap:8px">
-          <div style="flex:1;height:5px;background:#ffffff08;border-radius:99px;max-width:180px">
-            <div style="width:${Math.min(count/Math.max(...Object.values(sc),1)*100,100)}%;height:100%;background:${s.color};border-radius:99px"></div>
-          </div>
-          <span style="font-size:12px;font-weight:600;color:${s.color}">${count} word${count!==1?"s":""}</span>
-        </div>`:`<span style="font-size:12px;color:var(--muted)">No words at this stage yet</span>`}
+        <div class="muted" style="font-size:14px;margin:3px 0 8px">${desc}</div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="mini-bar"><i style="width:${n/maxC*100}%;background:${c}"></i></div><span style="font-size:12.5px;font-weight:700;color:${n?c:"var(--faint)"}">${n} word${n!==1?"s":""}</span></div>
       </div>
     </div>`;
   }).join("");
-
-  // Time to burn calculation
-  const totalHours=4+8+24+72+168+336+730+2160;
-  const totalDays=Math.round(totalHours/24);
-
-  // Personal stats
-  const burned=sc["Burned"]||0;
-  const total=VOCAB.filter(w=>progress[w.id]?.lessonDone).length;
-  const apprentice=(sc["Apprentice 1"]||0)+(sc["Apprentice 2"]||0)+(sc["Apprentice 3"]||0)+(sc["Apprentice 4"]||0);
-  const guru=(sc["Guru 1"]||0)+(sc["Guru 2"]||0);
-  const master=sc["Master"]||0;
-  const enlightened=sc["Enlightened"]||0;
-
-  app.innerHTML=`${navHTML("srs")}
-    <h2>SRS Guide</h2>
-    <p class="sub">How the spaced repetition system works</p>
-
-    <!-- Overview card -->
-    <div class="card" style="margin-bottom:1.25rem">
-      <div class="card-label">How it works</div>
-      <p style="font-size:14px;color:#9ca3af;line-height:1.7;margin-bottom:12px">
-        Every word goes through <b style="color:var(--text)">9 stages</b> before it's burned into long-term memory.
-        Answer both Dutch→English and English→Dutch correctly to advance a stage.
-        Get one wrong and the word drops back. Intervals get longer as you progress —
-        starting at 4 hours and ending at 3 months.
-      </p>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-        <div style="text-align:center;background:#ffffff06;border-radius:10px;padding:12px">
-          <div style="font-size:22px;font-weight:700;color:#e85d9b">${apprentice}</div>
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Apprentice</div>
-        </div>
-        <div style="text-align:center;background:#ffffff06;border-radius:10px;padding:12px">
-          <div style="font-size:22px;font-weight:700;color:#8a5cf6">${guru}</div>
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Guru</div>
-        </div>
-        <div style="text-align:center;background:#ffffff06;border-radius:10px;padding:12px">
-          <div style="font-size:22px;font-weight:700;color:#2563eb">${master}</div>
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Master</div>
-        </div>
-        <div style="text-align:center;background:#ffffff06;border-radius:10px;padding:12px">
-          <div style="font-size:22px;font-weight:700;color:#0ea5e9">${enlightened}</div>
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Enlightened</div>
-        </div>
-        <div style="text-align:center;background:#ffffff06;border-radius:10px;padding:12px">
-          <div style="font-size:22px;font-weight:700;color:#16a34a">${burned}</div>
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px">Burned</div>
-        </div>
-        <div style="text-align:center;background:#ffffff06;border-radius:10px;padding:12px">
-          <div style="font-size:22px;font-weight:700;color:var(--text)">${totalDays}d</div>
-          <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:2px">To Burn</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Stage timeline -->
+  const totalDays=Math.round((4+8+24+72+168+336+730+2160)/24);
+  const sum=g=>Object.entries(sc).filter(([k])=>k.startsWith(g)).reduce((a,[,v])=>a+v,0);
+  const groups=[["Apprentice","#e85d9b"],["Guru","#8a5cf6"],["Master","#2563eb"],["Enlightened","#0ea5e9"],["Burned","#16a34a"]];
+  const tips=[
+    [ICON.layers,"Answer both directions","Each word has a Dutch → English and an English → Dutch question. Both must be right for the word to move up."],
+    [ICON.clock,"Do reviews on time","The SRS works best when you review items as they come due."],
+    [ICON.trophy,"Guru unlocks levels",`${Math.round(GURU_THRESHOLD*100)}% of a level's words must reach Guru before the next level opens.`],
+    [ICON.burn,"Burned means long-term","A burned word has survived about six months of reviews."],
+    [ICON.eye,"Use word info","After a wrong answer, open word info to read the meaning and an example."],
+  ];
+  app.innerHTML=`${navHTML("srs")}<div class="page" style="max-width:860px">
+    <div class="page-head"><div><h1>SRS Guide</h1><p class="sub">How words move from Apprentice to Burned. Get one wrong and it drops back a stage.</p></div></div>
     <div class="card">
-      <div class="card-label">Stage timeline</div>
-      <div style="margin-top:8px">
-        ${stageRows}
-      </div>
+      <div class="card-head"><div class="card-title">Your words by stage</div><span class="muted" style="font-size:13px;font-weight:600">${totalDays} days to burn</span></div>
+      <div class="spread">${groups.map(([g,c])=>`<div class="spread-item" style="background:${c}"><div class="n">${sum(g)}</div><div class="l">${g}</div></div>`).join("")}</div>
     </div>
-
-    <!-- Tips card -->
-    <div class="card">
-      <div class="card-label">Tips</div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        ${[
-          ["🎯","Answer both directions","Each word has two review cards — Dutch→English and English→Dutch. You need both right to advance."],
-          ["⏰","Do reviews on time","The SRS only works if you review when items are due. Missing reviews pushes everything back."],
-          ["📈","Guru unlocks levels","75% of a level's words must reach Guru before the next level unlocks."],
-          ["🔥","Burned = long-term memory","Burned words took ~6 months of successful reviews. You've truly learned them."],
-          ["💡","Use the info panel","When you get something wrong, tap 👁 View word info to read the meaning and examples."],
-        ].map(([icon,title,desc])=>`
-          <div style="display:flex;gap:12px;align-items:flex-start">
-            <span style="font-size:20px;flex-shrink:0">${icon}</span>
-            <div>
-              <div style="font-size:14px;font-weight:600;margin-bottom:2px">${title}</div>
-              <div style="font-size:13px;color:#9ca3af;line-height:1.5">${desc}</div>
-            </div>
-          </div>`).join("")}
-      </div>
-    </div>`;
+    <div class="card"><div class="card-title" style="margin-bottom:18px">Stage timeline</div>${rows}</div>
+    <div class="card"><div class="card-title" style="margin-bottom:14px">Tips</div>
+      ${tips.map(([ic,t,d])=>`<div class="tip"><div class="ic">${ic}</div><div><div style="font-weight:800">${t}</div><div class="muted" style="font-size:14px">${d}</div></div></div>`).join("")}
+    </div>
+  </div>`;
 }
 
 async function init(){
