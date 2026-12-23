@@ -219,6 +219,7 @@
     .close-enough:hover{background:color-mix(in srgb,var(--amber) 20%,transparent)}
     .hint-keys{text-align:center;font-size:12px;color:var(--faint);margin-top:14px;font-weight:600}
     .hint-keys kbd{font-family:inherit;font-size:11px;font-weight:800;background:var(--surface);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--muted)}
+    .hint-line{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.18);font-size:14.5px;font-weight:700}
     .learn-meaning{font-size:24px;font-weight:700;opacity:.92;margin-top:10px}
     .tag{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
 
@@ -250,6 +251,10 @@
     .browse-card .dutch{font-size:14.5px;font-weight:800;letter-spacing:-.01em;word-break:break-word}
     .browse-card .english{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .browse-card .lv{font-size:10px;color:var(--faint);font-weight:800;margin-bottom:2px}
+    .browse-card.removed{background:transparent;border:1px dashed var(--line2);opacity:.55}
+    .browse-card.removed .dutch{text-decoration:line-through;color:var(--faint)}
+    .remove-link{display:block;margin:10px auto 0;font-size:12.5px;font-weight:700;color:var(--faint);padding:6px 10px;border-radius:8px}
+    .remove-link:hover{color:var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}
     .browse-card.locked{background:transparent;border:1px dashed var(--line2);cursor:default;opacity:.6}
     .browse-card.locked:hover{transform:none;box-shadow:none}
     .browse-card.locked .dutch{color:var(--faint)}
@@ -416,7 +421,7 @@ function importProgress(file){
       const keys=Object.keys(data);
       if(!keys.some(k=>k.startsWith("dutch"))) throw new Error("no dutch keys");
       keys.forEach(k=>{ if(k.startsWith("dutch")) localStorage.setItem(k,String(data[k])); });
-      load(); initProgress();
+      load(); initProgress(); REMOVED=new Set(JSON.parse(localStorage.getItem("dutch-removed")||"[]"));
       screen="dashboard"; render();
       alert("Backup restored! \u2713");
     }catch(err){
@@ -535,7 +540,7 @@ function getUpcomingReviews(){
   for(let i=0;i<24;i++) hours.push(0);
   VOCAB.forEach(w=>{
     const p=progress[w.id];
-    if(!p?.lessonDone) return;
+    if(!p?.lessonDone||isRemoved(w.id)) return;
     // only show reviews that are genuinely in the future (not already due)
     if(p.nextReview<=now) return;
     const hoursFromNow=Math.ceil((p.nextReview-now)/HOUR_MS);
@@ -552,7 +557,7 @@ function getDailyForecast(){
     let count=0;
     VOCAB.forEach(w=>{
       const p=progress[w.id];
-      if(!p?.lessonDone) return;
+      if(!p?.lessonDone||isRemoved(w.id)) return;
       if(p.nextReview>now&&p.nextReview>=start&&p.nextReview<end) count++;
     });
     const date=new Date(start);
@@ -568,8 +573,13 @@ function initProgress(){
   VOCAB.forEach(w=>{if(!progress[w.id]) progress[w.id]={stage:0,nextReview:Date.now(),lessonDone:false};});
 }
 function wordsForLevel(lvl){ return VOCAB.slice((lvl-1)*WORDS_PER_LEVEL, lvl*WORDS_PER_LEVEL); }
-function guruCount(lvl){ return wordsForLevel(lvl).filter(w=>progress[w.id]?.lessonDone&&progress[w.id]?.stage>=4).length; }
-function levelProgress(lvl){ const w=wordsForLevel(lvl); return w.length?guruCount(lvl)/w.length:0; }
+// ── REMOVED WORDS (hidden from lessons/reviews; levels keep their shape) ──
+let REMOVED=new Set(JSON.parse(localStorage.getItem("dutch-removed")||"[]"));
+function isRemoved(id){ return REMOVED.has(id); }
+function setRemoved(id,on){ on?REMOVED.add(id):REMOVED.delete(id); localStorage.setItem("dutch-removed",JSON.stringify([...REMOVED])); }
+function activeWordsForLevel(lvl){ return wordsForLevel(lvl).filter(w=>!isRemoved(w.id)); }
+function guruCount(lvl){ return activeWordsForLevel(lvl).filter(w=>progress[w.id]?.lessonDone&&progress[w.id]?.stage>=4).length; }
+function levelProgress(lvl){ const w=activeWordsForLevel(lvl); return w.length?guruCount(lvl)/w.length:1; }
 function checkLevelUp(){
   if(currentLevel>=MAX_LEVEL) return false;
   if(wordsForLevel(currentLevel+1).length===0) return false;
@@ -586,34 +596,114 @@ function lessonsToday(){
 function availableLessons(){
   const rem=settings.lessonsPerDay-lessonsToday();
   if(rem<=0) return [];
-  return wordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone).slice(0,rem);
+  return activeWordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone).slice(0,rem);
 }
 function dueReviews(){
-  let due=VOCAB.filter(w=>progress[w.id]?.lessonDone&&progress[w.id]?.nextReview<=Date.now());
+  let due=VOCAB.filter(w=>!isRemoved(w.id)&&progress[w.id]?.lessonDone&&progress[w.id]?.nextReview<=Date.now());
   if(settings.reviewOrder==="level") due.sort((a,b)=>a.id-b.id);
   else if(settings.reviewOrder==="stage") due.sort((a,b)=>progress[a.id].stage-progress[b.id].stage);
   return due;
 }
-function normalize(s){ return s.trim().toLowerCase().replace(/[^a-z ]/g,""); }
+
+// ── ANSWER CHECKING ────────────────────────────────────────────────────────
+function stripAccents(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function normalize(s){ return stripAccents(String(s)).toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim(); }
+function bare(s){ return s.replace(/^(to|the|a|an) /,""); }               // "to take" ≈ "take"
 function getAcceptedAnswers(english){
-  // Strip parenthetical hints like "(infinitive marker)", "(formal plural)" etc
-  let raw = english.replace(/\([^)]*\)/g," ");
-  // Split on "/" and also on "b)" "2)" style separators
-  raw = raw.replace(/[a-z0-9]\)\s*/gi," / ").replace(/\s+/g," ");
-  return raw.split(/[\/,]/).map(x=>normalize(x)).filter(x=>x.length>0);
+  let raw=english.replace(/\([^)]*\)/g," ");
+  raw=raw.replace(/\b[a-z0-9]\)\s*/gi," / ").replace(/\s+/g," ");
+  return raw.split(/[\/,;]/).map(x=>normalize(x)).filter(x=>x.length>0);
 }
-function similar(a,b){
-  a=normalize(a);
-  // check against all accepted forms of b
-  const accepted=getAcceptedAnswers(b);
-  if(accepted.some(x=>x===a)) return true;
-  // fuzzy match against each accepted form (1 typo tolerance)
-  return accepted.some(x=>{
-    if(Math.abs(a.length-x.length)>2) return false;
-    let d=0; for(let i=0;i<Math.max(a.length,x.length);i++) if(a[i]!==x[i]) d++;
-    return d<=1;
-  });
+function meaningForms(w){
+  const f=new Set();
+  getAcceptedAnswers(w.english).forEach(x=>f.add(x));
+  (w.accept||[]).forEach(x=>{ const n=normalize(x); if(n) f.add(n); });
+  getSynonyms(w.id).forEach(x=>{ const n=normalize(x); if(n) f.add(n); });
+  return [...f];
 }
+function dutchForms(w){
+  const f=new Set();
+  const add=x=>{ const n=normalize(x); if(!n) return; f.add(n); f.add(n.replace(/^(de|het|een) /,"")); f.add(n.replace(/^zich /,"").replace(/ zich$/,"")); };
+  w.dutch.replace(/\([^)]*\)/g," ").split(/[\/,;]/).forEach(add);
+  (w.alt_nl||[]).forEach(add);
+  return [...f].filter(Boolean);
+}
+let _dutchIdx=null, _meaningIdx=null;
+function dutchIndex(){
+  if(_dutchIdx) return _dutchIdx;
+  _dutchIdx=new Map();
+  VOCAB.forEach(w=>dutchForms(w).forEach(f=>{ if(!_dutchIdx.has(f)) _dutchIdx.set(f,[]); _dutchIdx.get(f).push(w); }));
+  return _dutchIdx;
+}
+function meaningIndex(){
+  if(_meaningIdx) return _meaningIdx;
+  _meaningIdx=new Map();
+  VOCAB.forEach(w=>{ getAcceptedAnswers(w.english).concat((w.accept||[]).map(normalize)).forEach(f=>{ const k=bare(f); if(!k) return; if(!_meaningIdx.has(k)) _meaningIdx.set(k,[]); _meaningIdx.get(k).push(w); }); });
+  return _meaningIdx;
+}
+function sharesMeaning(a,b){
+  const A=new Set(meaningForms(a).map(bare));
+  return meaningForms(b).some(x=>A.has(bare(x)));
+}
+function meaningOK(input,w){
+  const a=normalize(input); if(!a) return false;
+  const forms=meaningForms(w);
+  if(forms.includes(a)||forms.some(f=>bare(f)===bare(a))) return true;
+  // silent typo forgiveness: 1 letter, longer words only, and not another word's meaning
+  const others=(meaningIndex().get(bare(a))||[]).filter(x=>x.id!==w.id);
+  if(others.length) return false;
+  return bare(a).length>=5 && forms.some(f=>bare(f).length>=5 && editDistance(bare(a),bare(f))===1);
+}
+function dutchOK(input,w){
+  const a=normalize(input); if(!a) return false;
+  const forms=dutchForms(w);
+  return forms.includes(a)||forms.includes(a.replace(/^(de|het|een) /,""))||forms.includes(a.replace(/^zich /,""));
+}
+// Runs BEFORE anything is recorded. Returns a message to shake with (no penalty), or null.
+function preCheck(type,w){
+  const a=normalize(input); if(!a) return null;
+  if(type==="meaning"){
+    if(meaningOK(input,w)) return null;
+    if((meaningIndex().get(bare(a))||[]).some(x=>x.id!==w.id)) return null; // real other word → normal wrong + "that's the meaning of…"
+    const forms=meaningForms(w);
+    const near=forms.filter(f=>editDistance(a,f)<=(f.length<=5?1:2));
+    if(near.length) return `Almost! Check your spelling — did you mean “${near[0]}”?`;
+    return null;
+  }
+  if(dutchOK(input,w)) return null;
+  const hits=(dutchIndex().get(a)||dutchIndex().get(a.replace(/^(de|het|een) /,""))||[]).filter(x=>x.id!==w.id);
+  const syn=hits.find(x=>sharesMeaning(x,w));
+  if(syn) return `“${syn.dutch.replace(/\s*\([^)]*\)/g,"")}” fits too, but we're looking for a different word.${w.hint?" Check the hint.":""}`;
+  if(!hits.length && dutchForms(w).some(f=>editDistance(a,f)===1)) return "Almost — check your spelling.";
+  return null;
+}
+function shakeWith(msg){
+  nearMissActive=true;
+  const inp=document.getElementById("answer-input");
+  if(inp){ inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake","wrong"); setTimeout(()=>inp.classList.remove("wrong"),900); }
+  let hint=document.getElementById("near-miss-hint");
+  if(!hint){ hint=document.createElement("div"); hint.id="near-miss-hint"; hint.className="near-miss-hint"; inp?.parentNode?.insertBefore(hint,inp.nextSibling); }
+  hint.textContent=msg;
+}
+function finalizeAnswer(correct,w,type){
+  nearMissActive=false;
+  document.getElementById("near-miss-hint")?.remove();
+  const expected=type==="meaning"?w.english:w.dutch;
+  if(!correct && type==="meaning" && input.trim()){
+    feedback={correct:false,answer:expected,crossMatch:findMatchingWord(input,w.id)};
+  } else feedback={correct,answer:expected};
+  sessionTotal++; if(correct) sessionCorrect++;
+  render();
+  setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
+}
+function findMatchingWord(answer, excludeId){
+  const hits=(meaningIndex().get(bare(normalize(answer)))||[]).filter(x=>x.id!==excludeId);
+  return hits[0]||null;
+}
+// legacy names still referenced elsewhere
+function similar(a,b){ return getAcceptedAnswers(b).includes(normalize(a)); }
+function similarWithSynonyms(a,b,id){ const w=VOCAB.find(x=>x.id===id); return w?meaningOK(a,w):similar(a,b); }
+function isNearMiss(){ return false; }
 
 // ── USER SYNONYMS ──────────────────────────────────────────────────────────
 function getSynonyms(wordId){
@@ -628,12 +718,6 @@ function addSynonym(wordId, syn){
 function removeSynonym(wordId, syn){
   const syns=getSynonyms(wordId).filter(s=>s!==syn);
   localStorage.setItem(`dutch-syn-${wordId}`,JSON.stringify(syns));
-}
-function similarWithSynonyms(a, b, wordId){
-  if(similar(a,b)) return true;
-  const syns=getSynonyms(wordId);
-  const an=normalize(a);
-  return syns.some(s=>s===an);
 }
 
 // ── AUDIO ──────────────────────────────────────────────────────────────────
@@ -654,27 +738,16 @@ function speak(text, lang="nl-NL"){
 
 // ── TYPO / NEAR MISS DETECTION ─────────────────────────────────────────────
 function editDistance(a, b){
+  // Damerau (optimal string alignment): a swapped pair of letters counts as one typo
   const m=a.length, n=b.length;
   const dp=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));
-  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
     dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) dp[i][j]=Math.min(dp[i][j],dp[i-2][j-2]+1);
+  }
   return dp[m][n];
 }
 
-function isNearMiss(input, expected){
-  // Only applies to meaning (English) answers
-  const a = normalize(input);
-  const accepted = getAcceptedAnswers(expected);
-  // Already correct
-  if(accepted.some(x=>x===a)) return false;
-  // Check if within 2 edits of any accepted answer
-  return accepted.some(x=>{
-    const dist = editDistance(a, x);
-    // Allow 1 typo for short words, 2 for longer ones
-    const threshold = x.length <= 5 ? 1 : 2;
-    return dist <= threshold;
-  });
-}
 
 let nearMissActive = false; // track if we're in a near-miss state
 
@@ -731,21 +804,9 @@ function showStagePopup(oldStage, newStage){
 }
 
 // ── CROSS-WORD MEANING CHECK ───────────────────────────────────────────────
-function findMatchingWord(answer, excludeId){
-  // Check if the answer matches the meaning of any OTHER word in vocab
-  const an = normalize(answer);
-  for(const w of VOCAB){
-    if(w.id === excludeId) continue;
-    const accepted = getAcceptedAnswers(w.english);
-    if(accepted.some(a => a === an || (a.length > 2 && an.length > 2 && (a.includes(an) || an.includes(a))))){
-      return w;
-    }
-  }
-  return null;
-}
 
 function stageColor(w){ const p=progress[w.id]; if(!p?.lessonDone) return "#333"; return STAGE_COLORS[SRS_STAGES[p.stage]]||"#888"; }
-function stageCounts(){ const c={}; SRS_STAGES.forEach(s=>c[s]=0); VOCAB.forEach(w=>{if(progress[w.id]?.lessonDone)c[SRS_STAGES[progress[w.id].stage]]++;}); return c; }
+function stageCounts(){ const c={}; SRS_STAGES.forEach(s=>c[s]=0); VOCAB.forEach(w=>{if(progress[w.id]?.lessonDone&&!isRemoved(w.id))c[SRS_STAGES[progress[w.id].stage]]++;}); return c; }
 
 function finishSession(){
   if(sessionStartTime){ addStudyTime(Date.now()-sessionStartTime); updateStreak(); sessionStartTime=null; }
@@ -790,47 +851,6 @@ function startReviews(){
   screen="review"; render();
 }
 
-function checkAnswer(expected, wordId, type){
-  const correct=similar(input,expected)||similarWithSynonyms(input,expected,wordId);
-
-  // Near-miss detection: only for meaning (English) answers
-  if(!correct && type==="meaning" && input.trim().length>0 && isNearMiss(input,expected)){
-    nearMissActive=true;
-    // Shake the input and show hint — don't submit
-    const inp=document.getElementById("answer-input");
-    if(inp){
-      inp.classList.remove("shake");
-      void inp.offsetWidth; // force reflow to restart animation
-      inp.classList.add("shake","wrong");
-    }
-    // Show/update hint message
-    let hint=document.getElementById("near-miss-hint");
-    if(!hint){
-      hint=document.createElement("div");
-      hint.id="near-miss-hint";
-      hint.className="near-miss-hint";
-      inp?.parentNode?.insertBefore(hint,inp.nextSibling);
-    }
-    const accepted=getAcceptedAnswers(expected);
-    const closest=accepted.reduce((best,x)=>editDistance(normalize(input),x)<editDistance(normalize(input),best)?x:best,accepted[0]);
-    hint.textContent=`Almost! Check your spelling — did you mean "${closest}"?`;
-    return; // don't submit
-  }
-
-  nearMissActive=false;
-  // Remove hint if present
-  document.getElementById("near-miss-hint")?.remove();
-
-  if(!correct && type==="meaning" && input.trim().length>0){
-    const otherWord=findMatchingWord(input,wordId);
-    feedback={correct:false,answer:expected,crossMatch:otherWord||null};
-  } else {
-    feedback={correct,answer:expected};
-  }
-  sessionTotal++; if(correct) sessionCorrect++;
-  render();
-  setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
-}
 
 function advanceReview(){
   // WaniKani-style: a wrong answer comes back 3-10 other questions later until answered right
@@ -843,85 +863,87 @@ function advanceReview(){
   if(reviewIdx+1<reviewQueue.length){ reviewIdx++; render(); setTimeout(()=>document.getElementById("answer-input")?.focus(),50); }
   else{ finishSession(); const leveled=checkLevelUp(); save(); sessionDone=true; showLevelUp=leveled; render(); }
 }
+
 function submitReview(){
   if(feedback){ advanceReview(); return; }
   const{word,type,retry}=reviewQueue[reviewIdx];
-  const expected=type==="meaning"?word.english:word.dutch;
-  if(retry){ checkAnswer(expected, word.id, type); return; } // retry: practice only, no SRS/accuracy change
+  const pc=preCheck(type,word); if(pc){ shakeWith(pc); return; }       // no penalty
+  const correct=type==="meaning"?meaningOK(input,word):dutchOK(input,word);
+  if(retry){ finalizeAnswer(correct,word,type); return; }            // retry: practice only
+  recordReview(word,type,correct);
+  finalizeAnswer(correct,word,type);
+}
+// SRS bookkeeping for one answered half; snapshot kept so "close enough" can undo a wrong
+function recordReview(word,type,correct){
   const cur=progress[word.id];
-  const correct=type==="meaning"?similarWithSynonyms(input,expected,word.id):similar(input,expected);
-
-  // Track per-word correctness this session
   if(!window._sessionCorrect) window._sessionCorrect={};
   if(!window._sessionCorrect[word.id]) window._sessionCorrect[word.id]={meaning:null,dutch:null};
-  // Only record a correct — a wrong stays wrong for this session
+  window._lastRec={id:word.id,type,prog:{...cur},pair:{...window._sessionCorrect[word.id]},acc:localStorage.getItem(`dutch-acc-${word.id}`)};
   if(correct) window._sessionCorrect[word.id][type]=true;
   else if(window._sessionCorrect[word.id][type]!==true) window._sessionCorrect[word.id][type]=false;
-
   const pair=window._sessionCorrect[word.id];
   const bothAnswered=pair.meaning!==null && pair.dutch!==null;
   const bothCorrect=pair.meaning===true && pair.dutch===true;
   const eitherWrong=pair.meaning===false || pair.dutch===false;
-
-  const oldStage=cur.stage;
-  let newStage=cur.stage;
-
+  const oldStage=cur.stage; let newStage=cur.stage;
   if(bothAnswered){
-    if(bothCorrect){
-      newStage=Math.min(cur.stage+1, SRS_STAGES.length-1);
-    } else if(eitherWrong){
-      newStage=Math.max(cur.stage-1, 0);
-    }
+    if(bothCorrect) newStage=Math.min(cur.stage+1, SRS_STAGES.length-1);
+    else if(eitherWrong) newStage=Math.max(cur.stage-1, 0);
     progress[word.id]={...cur,stage:newStage,nextReview:Date.now()+SRS_INTERVALS[newStage]*3600000};
     save();
-    // Show stage-up popup if stage advanced
     if(newStage>oldStage){
       if(!window._stageShown) window._stageShown=new Set();
       const key=word.id+"-"+newStage;
-      if(!window._stageShown.has(key)){
-        window._stageShown.add(key);
-        setTimeout(()=>showStagePopup(oldStage,newStage),400);
-      }
+      if(!window._stageShown.has(key)){ window._stageShown.add(key); setTimeout(()=>showStagePopup(oldStage,newStage),400); }
     }
   }
-  // If only one side answered so far, don't touch the SRS stage yet
-
   recordAccuracy(word.id,correct);
-  checkAnswer(expected, word.id, type);
 }
-
+function submitLesson(){
+  if(feedback){ advanceLesson(); return; }
+  const word=lessonQueue[lessonIdx];
+  const type=lessonPhase==="quiz-meaning"?"meaning":"dutch";
+  const pc=preCheck(type,word); if(pc){ shakeWith(pc); return; }
+  finalizeAnswer(type==="meaning"?meaningOK(input,word):dutchOK(input,word),word,type);
+}
+function removeCurrentWord(){
+  const w=screen==="review"?reviewQueue[reviewIdx]?.word:lessonQueue[lessonIdx];
+  if(!w) return;
+  if(!confirm(`Remove “${w.dutch}” from your deck?\n\nIt won't show up in lessons or reviews anymore and won't count toward leveling up. You can restore it any time from Browse.`)) return;
+  setRemoved(w.id,true);
+  feedback=null; input=""; nearMissActive=false; if(typeof closeInfoPanel==="function") closeInfoPanel();
+  if(screen==="review"){
+    reviewQueue=reviewQueue.filter((q,i)=>i<reviewIdx||q.word.id!==w.id);
+    if(reviewIdx<reviewQueue.length){ render(); setTimeout(()=>document.getElementById("answer-input")?.focus(),50); }
+    else { finishSession(); const lv=checkLevelUp(); save(); sessionDone=true; showLevelUp=lv; render(); }
+  } else {
+    lessonQueue.splice(lessonIdx,1); lessonPhase="learn";
+    if(!lessonQueue.length){ screen="dashboard"; render(); return; }
+    if(lessonIdx<lessonQueue.length) render(); else completeLessons();
+  }
+}
+function toggleRemoved(id){
+  const w=VOCAB.find(x=>x.id===id), on=!isRemoved(id);
+  if(on&&!confirm(`Remove “${w.dutch}” from your deck? You can restore it later from Browse.`)) return;
+  setRemoved(id,on);
+  if(checkLevelUp()) showLevelUp=true;
+  selectedWord=w; render();
+}
+function removeLinkHTML(){ return `<button class="remove-link" onclick="removeCurrentWord()">Remove this word from my deck</button>`; }
 function advanceLesson(){
   feedback=null; input=""; nearMissActive=false;
   if(lessonPhase==="learn"){ lessonPhase="quiz-meaning"; render(); setTimeout(()=>document.getElementById("answer-input")?.focus(),50); return; }
   if(lessonPhase==="quiz-meaning"){ lessonPhase="quiz-dutch"; render(); setTimeout(()=>document.getElementById("answer-input")?.focus(),50); return; }
   if(lessonIdx+1<lessonQueue.length){ lessonIdx++; lessonPhase="learn"; render(); }
-  else{
-    lessonQueue.forEach(w=>{progress[w.id]={...progress[w.id],lessonDone:true,stage:0,nextReview:Date.now()+SRS_INTERVALS[0]*3600000};});
-    const today=new Date().toDateString();
-    const given=lessonsToday();
-    localStorage.setItem("dutch-lastday",today);
-    localStorage.setItem("dutch-lessonstoday",given+lessonQueue.length);
-    finishSession(); const leveled=checkLevelUp(); save(); sessionDone=true; showLevelUp=leveled; render();
-  }
+  else completeLessons();
 }
-function submitLesson(){
-  if(feedback){ advanceLesson(); return; }
-  const word=lessonQueue[lessonIdx];
-  const expected=lessonPhase==="quiz-meaning"?word.english:word.dutch;
-  if(lessonPhase==="quiz-meaning"){
-    const correct=similarWithSynonyms(input,expected,word.id);
-    if(!correct && input.trim().length>0){
-      const otherWord=findMatchingWord(input,word.id);
-      feedback={correct:false,answer:expected,crossMatch:otherWord||null};
-    } else {
-      feedback={correct,answer:expected};
-    }
-  } else {
-    feedback={correct:similar(input,expected),answer:expected};
-  }
-  sessionTotal++; if(feedback.correct) sessionCorrect++;
-  render();
-  setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
+function completeLessons(){
+  lessonQueue.forEach(w=>{progress[w.id]={...progress[w.id],lessonDone:true,stage:0,nextReview:Date.now()+SRS_INTERVALS[0]*3600000};});
+  const today=new Date().toDateString();
+  const given=lessonsToday();
+  localStorage.setItem("dutch-lastday",today);
+  localStorage.setItem("dutch-lessonstoday",given+lessonQueue.length);
+  finishSession(); const leveled=checkLevelUp(); save(); sessionDone=true; showLevelUp=leveled; render();
 }
 
 
@@ -1083,7 +1105,7 @@ function renderDashboard(app){
   const due=dueReviews().length, lessons=availableLessons().length;
   const sc=stageCounts(), burned=sc["Burned"]||0;
   const pct=Math.round(levelProgress(currentLevel)*100);
-  const lvlWords=wordsForLevel(currentLevel);
+  const lvlWords=activeWordsForLevel(currentLevel);
   const gurus=guruCount(currentLevel), total=lvlWords.length;
   const needed=Math.ceil(total*GURU_THRESHOLD);
   const streak=getStreak();
@@ -1212,6 +1234,7 @@ function browseCardHTML(w, showLvl){
   const lvl=Math.ceil(w.id/WORDS_PER_LEVEL);
   const unlocked=lvl<=currentLevel;
   if(!unlocked) return `<div class="browse-card locked">${showLvl?`<div class="lv">LVL ${lvl}</div>`:""}<div class="dutch">${w.dutch}</div><div class="english">locked</div></div>`;
+  if(isRemoved(w.id)) return `<div class="browse-card removed" onclick="openWord(${w.id})">${showLvl?`<div class="lv">LVL ${lvl}</div>`:""}<div class="dutch">${w.dutch}</div><div class="english">removed</div></div>`;
   const p=progress[w.id];
   let style, col;
   if(!p?.lessonDone){ style="background:var(--surface);border-color:var(--line)"; col="var(--text)"; }
@@ -1300,10 +1323,12 @@ function renderModal(){
       <div class="modal-english">${w.english}</div>
     </div>
     <div class="modal-body">
-      <div class="modal-row"><span>SRS stage</span><span style="color:${color}">${stage}</span></div>
+      <div class="modal-row"><span>SRS stage</span><span style="color:${color}">${isRemoved(w.id)?"Removed":stage}</span></div>
       <div class="modal-row"><span>Next review</span><span>${next}</span></div>
       <div class="modal-row"><span>Accuracy</span><span>${acc!==null?acc+"%":"—"}</span></div>
       <div class="modal-row"><span>Article</span><span>${w.article||"—"}</span></div>
+      ${w.hint?`<div class="modal-row"><span>Hint</span><span style="text-align:right;max-width:65%">${w.hint}</span></div>`:""}
+      ${w.accept?.length?`<div class="modal-row"><span>Also accepted</span><span style="text-align:right;max-width:65%">${w.accept.join(", ")}</span></div>`:""}
       ${cached?.meaning?`<div class="modal-sec"><div class="card-label">Meaning</div><div class="txt">${cached.meaning}</div></div>`:""}
       ${cached?.context?`<div class="modal-sec"><div class="card-label">Example</div><div class="txt">${cached.context}</div></div>`:""}
       <div class="modal-sec">
@@ -1314,6 +1339,7 @@ function renderModal(){
           <button class="btn btn-primary" style="padding:10px 16px" onclick="${addSyn}">Add</button>
         </div>
       </div>
+      <button class="btn ${isRemoved(w.id)?"btn-ghost":"btn-danger"} btn-block" style="margin-top:20px" onclick="toggleRemoved(${w.id})">${isRemoved(w.id)?"Restore this word to my deck":"Remove this word from my deck"}</button>
     </div>
   </div></div>`;
 }
@@ -1357,6 +1383,7 @@ function renderLesson(app){
         <div class="row"><div class="word">${word.dutch}</div>${speakBtn(word.dutch)}</div>
         ${word.article?`<div class="sub2">${word.article} ${word.dutch}</div>`:""}
         <div class="learn-meaning">${word.english}</div>
+        ${word.hint?`<div class="hint-line">${word.hint}</div>`:""}
       </div>
       <div class="grid g2" style="margin-top:16px;gap:14px">
         <div class="card"><div class="card-label">Meaning</div><div class="info-content" style="font-size:14.5px">${cached?.meaning||'<span class="loading-dots muted">Loading</span>'}</div></div>
@@ -1364,6 +1391,7 @@ function renderLesson(app){
       </div>
       <button id="next-btn" class="check-btn go" onclick="advanceLesson()">Got it — quiz me ${ICON.arrow}</button>
       ${keysHint(true)}
+      ${removeLinkHTML()}
     </div>`;
     setTimeout(()=>document.getElementById("next-btn")?.focus(),50);
     return;
@@ -1378,6 +1406,7 @@ function renderLesson(app){
       <span class="stage">Lesson</span>
       <span class="dir">${isMeaning?"Dutch → English":"English → Dutch"}</span>
       <div class="row"><div class="word">${prompt}</div>${isMeaning?speakBtn(word.dutch):""}</div>
+      ${!isMeaning&&word.hint?`<div class="hint-line">${word.hint}</div>`:""}
     </div>
     <div class="ask ${type}">${isMeaning?"English meaning":"Dutch word"}</div>
     <div class="answer-wrap">
@@ -1386,6 +1415,7 @@ function renderLesson(app){
       <button id="next-btn" class="check-btn ${btnClass()}" onclick="submitLesson()">${feedback?nextLabel:"Check"} ${ICON.arrow}</button>
       ${infoBtnHTML(word.id)}
       ${keysHint()}
+      ${removeLinkHTML()}
     </div>
   </div>`;
   if(!feedback){
@@ -1413,6 +1443,7 @@ function renderReview(app){
       <span class="stage">${retry?"Retry":stageName}</span>
       <span class="dir">${isMeaning?"Dutch → English":"English → Dutch"}</span>
       <div class="row"><div class="word">${prompt}</div>${isMeaning?speakBtn(word.dutch):""}</div>
+      ${!isMeaning&&word.hint?`<div class="hint-line">${word.hint}</div>`:""}
     </div>
     <div class="ask ${type}">${isMeaning?"English meaning":"Dutch word"}</div>
     <div class="answer-wrap">
@@ -1421,6 +1452,7 @@ function renderReview(app){
       <button id="next-btn" class="check-btn ${btnClass()}" onclick="submitReview()">${feedback?nextLabel:"Check"} ${ICON.arrow}</button>
       ${infoBtnHTML(word.id)}
       ${keysHint()}
+      ${removeLinkHTML()}
     </div>
   </div>`;
   if(!feedback){
@@ -1492,13 +1524,19 @@ function renderSettings(app){
     <div class="card">
       <div class="card-label">Danger zone</div>
       <button class="btn btn-danger btn-block"
-        onclick="if(confirm('Reset ALL progress? This cannot be undone.')){localStorage.clear();progress={};currentLevel=1;initProgress();screen='dashboard';render()}">Reset all progress</button>
+        onclick="if(confirm('Reset ALL progress? This cannot be undone.')){localStorage.clear();REMOVED=new Set();progress={};currentLevel=1;initProgress();screen='dashboard';render()}">Reset all progress</button>
     </div>
   </div>`;
 }
 
 // ── CLOSE ENOUGH (meaning only) ───────────────────────────────────────────
 function markCloseEnough(){
+  const q=screen==="review"?reviewQueue[reviewIdx]:null, r=window._lastRec;
+  if(q&&!q.retry&&r&&r.id===q.word.id&&r.type===q.type){
+    progress[r.id]=r.prog; window._sessionCorrect[r.id]=r.pair;
+    if(r.acc===null) localStorage.removeItem(`dutch-acc-${r.id}`); else localStorage.setItem(`dutch-acc-${r.id}`,r.acc);
+    recordReview(q.word,q.type,true);
+  }
   feedback={correct:true,answer:feedback.answer,closeEnough:true};
   sessionCorrect++;
   render();
@@ -1551,7 +1589,7 @@ let pickerSelected=new Set();
 let browseSearch="";
 function openLessonPicker(){ pickerSelected=new Set(); screen="picker"; render(); }
 function togglePickerWord(id){ if(pickerSelected.has(id)) pickerSelected.delete(id); else pickerSelected.add(id); render(); }
-function selectAllPicker(){ wordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone).forEach(w=>pickerSelected.add(w.id)); render(); }
+function selectAllPicker(){ activeWordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone).forEach(w=>pickerSelected.add(w.id)); render(); }
 function startPickerLessons(){
   if(!pickerSelected.size) return;
   lessonQueue=VOCAB.filter(w=>pickerSelected.has(w.id));
@@ -1561,8 +1599,8 @@ function startPickerLessons(){
   screen="lesson"; render();
 }
 function renderPicker(app){
-  const unlearned=wordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone);
-  const learned=wordsForLevel(currentLevel).filter(w=>progress[w.id]?.lessonDone);
+  const unlearned=activeWordsForLevel(currentLevel).filter(w=>!progress[w.id]?.lessonDone);
+  const learned=activeWordsForLevel(currentLevel).filter(w=>progress[w.id]?.lessonDone);
   const sel=pickerSelected.size;
   const y=window.scrollY;
   app.innerHTML=`${navHTML("dashboard")}<div class="page" style="max-width:860px">
